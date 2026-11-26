@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneig de Datchball · La Marató</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Pavelló esportiu: fons de parquet sintètic fred, marcador blau marí, línia de pista groga.
+   Barlow Condensed per a tot el que es llegeix de lluny (equips, hores, resultats); Barlow per a la resta. */
+:root{
+  --floor:#EDF0F4; --surface:#FFFFFF; --ink:#13213C; --court:#2A4FB8; --line:#F2B705; --signal:#D7192A;
+  --muted:#5E6A7D; --rule:#D9DFE8; --rule-2:#E8ECF2; --court-soft:#E6ECFA; --line-soft:#FFF6D6; --ok:#1E7B4F; --ok-soft:#E4F3EB;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:6px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--floor);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:700;letter-spacing:.005em;text-wrap:balance}
+a{color:var(--court)}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* capçalera */
+header.top{background:var(--ink);color:#fff}
+.brand{display:flex;align-items:center;gap:12px;padding:16px 0 14px;flex-wrap:wrap}
+.brand .heart{width:24px;height:24px;flex:none}
+.brand h1{font-size:22px;font-weight:700;line-height:1.1}
+.brand .sub{color:#A9B4C8;font-size:14px;margin-top:2px}
+.badge-mode{margin-left:auto;font-size:13px;color:#A9B4C8;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.badge-mode::before{content:"";width:8px;height:8px;border-radius:50%;background:#4CC38A}
+.badge-mode.ro::before{background:var(--line)}
+.badge-mode.auth{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.badge-mode.auth:not(.ro)::before{display:none}
+.badge-mode.auth.ro::before{display:none}
+.auth-btn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:var(--r);padding:7px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.auth-btn:hover{border-color:#fff}
+.auth-btn.ghost{border-color:transparent;color:#A9B4C8;padding:7px 4px}
+.auth-btn.ghost:hover{color:#fff}
+nav.tabs{display:flex;gap:28px;border-top:1px solid rgba(255,255,255,.1)}
+nav.tabs a{display:flex;align-items:center;gap:8px;color:#A9B4C8;text-decoration:none;padding:14px 0 12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a svg{width:18px;height:18px;flex:none}
+nav.tabs a:hover{color:#fff}
+nav.tabs a.on{color:#fff;border-bottom-color:var(--line)}
+@media(max-width:700px){
+  .brand{padding:16px 0}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;gap:0;justify-content:space-around;background:var(--surface);border-top:1px solid var(--rule);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  nav.tabs a{flex:1;flex-direction:column;gap:2px;padding:7px 2px 6px;font-size:12px;color:var(--muted);border-bottom:none;border-top:3px solid transparent;min-width:0}
+  nav.tabs a svg{width:22px;height:22px}
+  nav.tabs a:hover{color:var(--ink)}
+  nav.tabs a.on{color:var(--court);border-top-color:var(--court)}
+  body{padding-bottom:76px}
+}
+
+main{padding:28px 0 64px}
+.note{background:var(--line-soft);border-left:4px solid var(--line);color:#5C4600;padding:12px 16px;border-radius:0 var(--r) var(--r) 0;margin-bottom:18px;font-size:15px}
+.note.info{background:var(--court-soft);border-left-color:var(--court);color:var(--ink)}
+
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:20px}
+.card h2{font-size:22px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .sp{margin-left:auto}
+.section-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.section-head h2{font-size:clamp(28px,3.4vw,36px);font-weight:800;line-height:1}
+.section-head .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* botons */
+.btn{border:1px solid var(--rule);background:var(--surface);padding:9px 16px;border-radius:var(--r);font-weight:600;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;gap:6px;line-height:1.2;color:var(--ink)}
+.btn:hover{border-color:#B8C2D2}
+.btn.pri{background:var(--court);border-color:var(--court);color:#fff}
+.btn.pri:hover{background:#2142A0}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--rule-2)}
+.btn.sm{padding:6px 11px;font-size:14px}
+.btn.danger{color:var(--signal);border-color:#F0C3C7}
+.btn.danger:hover{background:#FDF1F2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* inici */
+.intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:20px;align-items:stretch}
+@media(max-width:780px){.intro{grid-template-columns:1fr}}
+.intro-main{padding:4px 0}
+.intro-date{font-family:var(--display);font-weight:600;font-size:20px;color:var(--court);margin:0 0 6px}
+.intro-title{font-size:clamp(36px,5.4vw,56px);font-weight:800;line-height:.98;margin:0 0 14px}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin:0;padding:0;border-top:1px solid var(--rule)}
+.facts div{padding:12px 22px 0 0;margin-right:22px;border-right:1px solid var(--rule)}
+.facts div:last-child{border-right:none;margin-right:0}
+.facts dt{font-size:14px;color:var(--muted)}
+.facts dd{margin:0;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.money{background:var(--ink);color:#fff;border:none;display:flex;flex-direction:column}
+.money h2{color:#fff;font-size:20px}
+.money .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.money .btn:hover{border-color:#fff}
+.money .amount{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.money .goal{font-size:14px;color:#A9B4C8;margin-top:6px}
+.money p{color:#D2D9E5}
+.bar{height:8px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin:16px 0 0}
+.bar i{display:block;height:100%;background:var(--line);border-radius:4px;transition:width .5s}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.catrow{display:block;padding:16px 18px;text-decoration:none;color:inherit;border-right:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2)}
+.catrow:hover{background:#F7F9FC}
+.catrow .cn{font-family:var(--display);font-weight:800;font-size:26px;line-height:1}
+.catrow .where{font-size:14px;color:var(--muted);margin:6px 0 12px}
+.catrow .prog{height:4px;background:var(--rule-2);border-radius:2px;overflow:hidden}
+.catrow .prog i{display:block;height:100%;background:var(--court)}
+.catrow .st2{font-size:14px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.catrow .cw{margin-top:2px;font-family:var(--display);font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px}
+.catrow .cw::before{content:"";width:14px;height:4px;background:var(--line)}
+.home-head{font-size:24px;font-weight:800;margin:36px 0 12px}
+
+/* partits */
+.match{display:grid;grid-template-columns:68px minmax(0,1fr) auto minmax(0,1fr) 140px;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--rule-2);background:transparent}
+.match.click{cursor:pointer;border-radius:var(--r)}
+.match.click:hover{background:#F5F7FB}
+.match .when{font-family:var(--display);font-weight:700;font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+.match .when small{display:block;font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.2}
+.match .when small.esp{color:var(--court);margin-top:1px}
+.match .t{display:flex;align-items:center;gap:9px;min-width:0;justify-content:flex-end;text-align:right}
+.match .t .tw{align-items:flex-end}
+.match .t.r{flex-direction:row-reverse;text-align:left}
+.match .tw{display:flex;flex-direction:column;min-width:0}
+.match .t.r .tw{align-items:flex-start}
+.match .nm{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.match .t.lose .nm{color:var(--muted);font-weight:600}
+.match .resp{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-flex;align-items:center;gap:4px}
+.match .resp svg{width:12px;height:12px;flex:none}
+.match .sc{display:flex;align-items:stretch;background:var(--ink);color:#fff;border-radius:4px;font-family:var(--display);font-weight:700;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden}
+.match .sc span{padding:7px 10px;min-width:36px;text-align:center}
+.match .sc span.w{background:var(--line);color:var(--ink)}
+.match .sc span+span{border-left:1px solid rgba(255,255,255,.18)}
+.match .sc.pend{background:transparent;color:var(--muted);border:1px dashed #B8C2D2;font-size:16px;font-weight:600}
+.match .sc.pend span{min-width:72px;padding:8px 10px}
+.match .st{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.match .arb{font-size:13px;color:var(--muted);white-space:nowrap}
+.match .arb b{color:var(--ink);font-weight:600}
+@media(max-width:640px){
+  .match{grid-template-columns:56px minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:4px 12px;padding:12px 2px}
+  .match .when{grid-column:1;grid-row:1/3;font-size:19px;align-self:start}
+  .match .t{grid-column:2;grid-row:1;justify-content:flex-start;text-align:left}
+  .match .t .tw{align-items:flex-start}
+  .match .t.r{grid-column:2;grid-row:2;flex-direction:row-reverse;justify-content:flex-end}
+  .match .sc{grid-column:3;grid-row:1/3;flex-direction:column;align-self:center;font-size:20px}
+  .match .sc span{padding:5px 9px;min-width:34px}
+  .match .sc span+span{border-left:none;border-top:1px solid rgba(255,255,255,.18)}
+  .match .sc.pend{align-self:stretch;justify-content:center;align-items:center;font-size:14px}
+  .match .sc.pend span{min-width:34px;padding:4px 6px}
+  .match .st{grid-column:2/4;grid-row:3;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .match .nm{font-size:18px}
+  .slot-head h3{font-size:24px}
+}
+.dot{width:10px;height:10px;border-radius:2px;flex:none}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;background:var(--rule-2);color:var(--muted);white-space:nowrap}
+.pill.g{background:var(--court-soft);color:var(--court)}
+.pill.ko{background:var(--line-soft);color:#7A5C00}
+.pill.fi{background:var(--ok-soft);color:var(--ok)}
+.pill.cat{background:var(--ink);color:#fff}
+.slot-head{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.slot-head:first-child{margin-top:0}
+.slot-head h3{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.slot-head .small{font-size:14px}
+.rest{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 4px;font-size:15px;color:var(--muted);border-bottom:1px solid var(--rule-2)}
+.rest .rl{font-weight:600;color:var(--ink);background:var(--line-soft);border-left:3px solid var(--line);padding:2px 8px}
+.rest .rt{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--ink)}
+.rest .rr{font-weight:500;color:var(--muted)}
+.rest .sep{color:var(--rule)}
+
+/* classificació */
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:13px;color:var(--muted);font-weight:600;text-align:center;padding:6px 6px 8px;border-bottom:2px solid var(--ink)}
+.tbl th:nth-child(2){text-align:left}
+.tbl td{padding:10px 6px;border-bottom:1px solid var(--rule-2);text-align:center;font-variant-numeric:tabular-nums}
+.tbl td.tm{text-align:left;font-family:var(--display);font-weight:700;font-size:19px;white-space:nowrap}
+@media(max-width:640px){.tbl .hm{display:none}.tbl td,.tbl th{padding-left:4px;padding-right:4px}}
+.tbl td.tm div{display:flex;align-items:center;gap:9px}
+.tbl td.pts{font-family:var(--display);font-weight:800;font-size:22px}
+.tbl tr.q td:first-child{box-shadow:inset 4px 0 0 var(--line)}
+.tbl tr:last-child td{border-bottom:none}
+.pos{font-family:var(--display);font-weight:700;color:var(--muted);font-size:18px}
+.tbl-wrap{overflow-x:auto}
+
+/* quadre */
+.bracket{display:flex;gap:24px;overflow-x:auto;padding-bottom:8px}
+.round{min-width:230px;flex:1;display:flex;flex-direction:column}
+.round h3{font-size:20px;font-weight:800;margin-bottom:12px}
+.round .col{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:14px}
+.bm{border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.bm.click{cursor:pointer}
+.bm.click:hover{border-color:#B8C2D2}
+.bm .row{display:flex;align-items:center;gap:9px;padding:9px 12px}
+.bm .row+.row{border-top:1px solid var(--rule-2)}
+.bm .row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:18px}
+.bm .row .v{font-family:var(--display);font-weight:800;font-size:20px;min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.bm .row.w{box-shadow:inset 4px 0 0 var(--line)}
+.bm .row.l .nm,.bm .row.l .v{color:var(--muted)}
+.bm .row.tbd .nm{color:var(--muted);font-weight:500;font-family:var(--body);font-size:15px}
+.bm .foot{font-size:13px;color:var(--muted);padding:5px 12px;background:#F6F8FB;display:flex;justify-content:space-between;gap:8px}
+.champ{display:flex;align-items:center;gap:18px;padding:20px 22px;background:var(--ink);color:#fff;border-radius:var(--r);margin-top:22px;border-left:8px solid var(--line)}
+.champ .lbl{font-size:15px;color:#A9B4C8}
+.champ b{display:block;font-family:var(--display);font-size:36px;font-weight:800;line-height:1.05}
+
+/* equips */
+.team-card{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule-2)}
+.team-card:last-child{border-bottom:none}
+.team-card .nm{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.1}
+.team-card .pl{font-size:14px;color:var(--muted);margin-top:2px}
+.team-card .act{margin-left:auto;display:flex;gap:4px;flex:none}
+.group-box h3{font-size:22px;font-weight:800;margin-bottom:6px;display:flex;align-items:baseline;gap:10px}
+.group-box .grid{gap:0 !important}
+.resp-tbl td{padding:6px 5px}
+.resp-in{width:100%;min-width:110px;border:1px solid var(--rule);border-radius:4px;padding:7px 9px;background:var(--surface);font-size:15px}
+.resp-in:focus{outline:none;border-color:var(--court);box-shadow:0 0 0 3px var(--court-soft)}
+
+/* formularis */
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.f label{font-size:14px;font-weight:600;color:var(--ink)}
+.f input,.f select,.f textarea{border:1px solid var(--rule);background:var(--surface);border-radius:var(--r);padding:9px 11px;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--court);box-shadow:0 0 0 3px var(--court-soft)}
+.f textarea{min-height:90px;resize:vertical}
+.f .hint{font-size:13px;color:var(--muted)}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}
+.chk{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters select{border:1px solid var(--rule);background:var(--surface);border-radius:var(--r);padding:8px 10px}
+.catcfg{border:1px solid var(--rule);border-top:4px solid var(--ink);border-radius:var(--r);padding:14px;background:var(--surface)}
+.catcfg .f{margin-bottom:10px}
+.danger-zone{border-color:#F0C3C7}
+
+/* normativa */
+.rules{max-width:760px}
+.rules h3{font-size:24px;font-weight:800;margin:28px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+.rules h3:first-child{margin-top:0;padding-top:0;border-top:none}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:6px 0;line-height:1.5}
+.rules li::marker{color:var(--court)}
+.rules p{margin:6px 0}
+
+/* selector de curs i navegació interna */
+.catbar{display:flex;gap:0;flex-wrap:wrap;margin-bottom:18px;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);width:fit-content;max-width:100%;overflow:hidden}
+.catbar button{border:none;background:transparent;padding:10px 18px;font-family:var(--display);font-weight:700;font-size:19px;cursor:pointer;color:var(--muted);border-right:1px solid var(--rule-2)}
+.catbar button:last-child{border-right:none}
+.catbar button:hover{color:var(--ink);background:#F5F7FB}
+.catbar button span{font-family:var(--body);font-weight:500;font-size:13px;margin-left:4px;color:var(--muted)}
+.catbar button.on{background:var(--ink);color:#fff}
+.catbar button.on span{color:#A9B4C8}
+@media(max-width:640px){.catbar{flex-wrap:nowrap;overflow-x:auto;width:100%}.catbar button{flex:none;padding:9px 14px}.jump{overflow-x:auto;gap:18px}}
+.jump{display:flex;gap:22px;position:sticky;top:0;z-index:5;background:var(--floor);padding:10px 0 0;margin:-8px 0 14px;border-bottom:1px solid var(--rule)}
+.jump button{border:none;background:transparent;padding:4px 0 10px;font-weight:600;color:var(--muted);cursor:pointer;font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.jump button:hover{color:var(--ink);border-bottom-color:var(--rule)}
+.comp-sec{margin-top:44px}
+section .section-head{scroll-margin-top:60px}
+.comp-where{font-size:15px;color:var(--muted);margin:-6px 0 14px}
+.comp-where b{color:var(--ink)}
+
+/* finestres */
+.modal-bg{position:fixed;inset:0;background:rgba(19,33,60,.5);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:50;overflow-y:auto}
+.modal{background:var(--surface);border-radius:8px;max-width:540px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(19,33,60,.3);border-top:5px solid var(--ink)}
+.modal h2{font-size:26px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.score-ed{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:8px 0 16px}
+.score-ed .side{text-align:center}
+.score-ed .side .nm{font-family:var(--display);font-weight:700;font-size:20px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:7px}
+.stepper{display:inline-flex;align-items:center;gap:0;background:var(--ink);border-radius:6px;overflow:hidden}
+.stepper button{width:44px;height:52px;border:none;background:transparent;color:#fff;font-size:24px;font-weight:600;cursor:pointer}
+.stepper button:hover{background:rgba(255,255,255,.1)}
+.stepper output{font-family:var(--display);font-weight:800;font-size:38px;min-width:48px;text-align:center;color:#fff;font-variant-numeric:tabular-nums}
+.score-ed .vs{font-family:var(--display);color:var(--muted);font-weight:700;font-size:18px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.seg button{flex:1;border:none;background:var(--surface);padding:10px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button.on{background:var(--ink);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:var(--r);font-weight:600;z-index:60;box-shadow:0 10px 30px rgba(19,33,60,.3);max-width:90vw;border-left:4px solid var(--line)}
+@media(max-width:700px){.toast{bottom:88px}}
+.empty{padding:28px 8px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--display);font-size:22px;margin-bottom:4px}
+
+/* mapa */
+.map-wrap{overflow-x:auto;margin:0 -4px}
+.map{width:100%;min-width:620px;display:block;font-family:var(--body)}
+.map .m-fs{fill:#DCE5F5;stroke:#9DB0D6;stroke-width:2}
+.map .m-goal{fill:none;stroke:#9DB0D6;stroke-width:2}
+.map .m-dc{fill:#fff;stroke:var(--ink);stroke-width:2}
+.map .m-dc.on{stroke:var(--court);stroke-width:3.5}
+.map .m-empty{fill:none;stroke:#9DB0D6;stroke-dasharray:5 4}
+.map .m-mid{stroke:var(--line);stroke-width:3}
+.map .m-rest{fill:var(--line-soft);stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4}
+.map .m-tt{font-family:var(--display);font-weight:700;font-size:17px;fill:var(--ink)}
+.map .m-pn{font-family:var(--display);font-weight:700;font-size:15px;fill:var(--ink)}
+.map .m-cat{font-weight:600;font-size:12px;fill:var(--court)}
+.map .m-sm{font-size:12px;fill:var(--muted)}
+.map .m-halo{stroke:#fff;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;font-weight:600}
+.map .m-tm{font-family:var(--display);font-weight:700;font-size:15px;fill:var(--ink)}
+.map .m-rt{font-weight:700;font-size:13px;fill:#7A5C00}
+.map .m-gr{fill:#D5DAE2;stroke:#B6BECB;stroke-width:1.5}
+.map .m-grl{stroke:#C2C9D4;stroke-width:1.5}
+.map .m-grb{fill:var(--surface);stroke:#B6BECB}
+.map .m-grt{font-family:var(--display);font-weight:700;font-size:17px;fill:var(--ink)}
+
+footer{padding:28px 0 44px;color:var(--muted);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-8.5-11.3A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z" fill="#D7192A"/></svg>
+      <div>
+        <h1 id="hTitle">Torneig de Datchball</h1>
+        <div class="sub" id="hSub"></div>
+      </div>
+      <span class="badge-mode" id="hMode">Carregant…</span>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">Torneig solidari de Datchball. Tot el que es recapti va a La Marató.</div></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ============ CONFIGURACIÓ DE FIREBASE ============
+   Enganxa aquí la configuració de l'app web del teu projecte de Firebase
+   (Consola de Firebase > Configuració del projecte > Les teves apps > Config).
+   Mentre estigui buida, l'app funciona en mode local (només en aquest navegador). */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCetW0kU2Lm--d5WMAdWFUAtyvyRzKp-L4",
+  authDomain: "torneig-datchball.firebaseapp.com",
+  projectId: "torneig-datchball",
+  storageBucket: "torneig-datchball.firebasestorage.app",
+  messagingSenderId: "1086023154689",
+  appId: "1:1086023154689:web:fcf48333fcd6b28ccc5400"
+};
+// Domini dels comptes de Google del centre (només és un suggeriment a la pantalla d'inici de sessió)
+const DOMINI_CENTRE = "iesbalaguer.cat";
+// Col·leccions de Firestore (amb prefix, per poder compartir projecte amb altres apps)
+const COL = {config:"dtb_config/torneig", equips:"dtb_equips", partits:"dtb_partits", admins:"dtb_admins"};
+/* ============ CONSTANTS ============ */
+const DEFAULT_NORM = `## Equips
+- Cada equip juga amb 6 jugadors/es a pista. Es recomana que els equips siguin mixtos.
+- Es poden tenir suplents, que només entren entre partits.
+- Cada equip té un capità o capitana, que és qui parla amb l'àrbitre.
+
+## Pista i material
+- Pista rectangular dividida en dos camps iguals per una línia central (mida orientativa: pista de voleibol, 9 × 18 m).
+- Es juga amb 3 pilotes toves d'escuma.
+
+## Inici del partit
+- Les 3 pilotes es col·loquen sobre la línia central i tots els jugadors es situen darrere la seva línia de fons.
+- Al senyal de l'àrbitre, els equips surten a buscar les pilotes. Cal tornar al propi camp abans de llançar.
+
+## Eliminacions
+- Un jugador/a queda eliminat/da quan una pilota llançada per un rival el toca directament, sense haver botat abans a terra o a la paret.
+- Els impactes al cap no eliminen. Un llançament al cap intencionat es pot sancionar.
+- Si una pilota toca dos jugadors abans de caure a terra, tots dos queden eliminats.
+- Es pot fer servir una pilota agafada com a escut: si el llançament rival toca l'escut, no hi ha eliminació.
+- Els eliminats surten de la pista i esperen en fila, en ordre d'eliminació, a la zona marcada.
+
+## L'AIRE
+- Si un jugador/a atrapa a l'aire una pilota llançada per un rival, el llançador queda eliminat i es fa AIRE: torna a entrar el primer company/a eliminat.
+- Els aires no s'acumulen: si no hi ha cap eliminat, l'aire es perd.
+
+## Faltes
+- No es pot trepitjar ni envair el camp contrari (sortir de la pista per buscar una pilota sí que és permès).
+- No es pot retenir una pilota més de 5 segons sense llançar-la.
+- No hi ha contacte físic entre jugadors.
+- Qui comet una falta queda eliminat/da.
+
+## Durada i resultat
+- Cada partit dura com a màxim el temps marcat al calendari (per defecte, 8 minuts).
+- Guanya l'equip que elimina tots els jugadors rivals.
+- Si s'acaba el temps, guanya l'equip amb més jugadors vius a pista. Si en tenen els mateixos, és empat.
+- A les eliminatòries no hi ha empats: es juga 1 minut de mort sobtada i guanya qui fa la primera eliminació.
+
+## Puntuació de la fase de grups
+- Victòria: 3 punts · Empat: 1 punt · Derrota: 0 punts.
+- Desempats: 1) punts, 2) diferència de jugadors vius, 3) jugadors vius a favor, 4) sorteig.
+
+## Joc net
+- L'àrbitre té sempre l'última paraula.
+- Respecte als rivals, als companys i a l'àrbitre. Les conductes antiesportives poden suposar la desqualificació.
+- Juguem per La Marató: el més important és participar i passar-ho bé!`;
+
+const DEFAULT_CONFIG = {
+  nom: "Torneig de Datchball solidari",
+  subtitol: "Institut Ciutat de Balaguer · La Marató de TV3",
+  data: "", lloc: "", espais: "Inpacsa, Pavelló",
+  durada: 8, canvi: 2, pausaInici: "", pausaDurada: 0,
+  tercerLloc: true, jugadors: 6,
+  categories: [
+    {id:"c1", nom:"1r ESO", pistes:"Pista 1", espai:"Inpacsa", horaInici:"09:00", numGrups:2, koMida:4},
+    {id:"c2", nom:"2n ESO", pistes:"Pista 2", espai:"Inpacsa", horaInici:"09:00", numGrups:2, koMida:4},
+    {id:"c3", nom:"3r ESO", pistes:"Pista 3", espai:"Inpacsa", horaInici:"09:00", numGrups:2, koMida:4},
+    {id:"c4", nom:"4t ESO", pistes:"Pista 4", espai:"Pavelló", horaInici:"09:00", numGrups:2, koMida:4}
+  ],
+  pG: 3, pE: 1, pP: 0,
+  recaptat: 0, objectiu: 500, causa: "",
+  avisos: "", normativa: DEFAULT_NORM
+};
+const COLORS = ["#e5243b","#0f8b8d","#f2a516","#5b4bdb","#2f9e44","#d9480f","#1c7ed6","#c2255c","#5c940d","#7048e8","#e8590c","#0b7285","#a61e4d","#364fc7","#087f5b","#862e9c"];
+const TABS = [
+  ["inici","Inici"],["competicio","Competició"],["equips","Equips"],["normativa","Normativa"],
+  ["config","Configuració"]
+];
+const LETTERS = "ABCDEFGH";
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  inici: ico('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>'),
+  competicio: ico('<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>'),
+  equips: ico('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.8.2 5 2.1 5 5.4"/>'),
+  normativa: ico('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 12h7M8.5 16h5"/>'),
+  config: ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')
+};
+
+/* ============ STATE ============ */
+const S = {
+  config: {...DEFAULT_CONFIG},
+  equips: {},   // id -> {nom,curs,grup,jugadors,color}
+  partits: {},  // id -> {...}
+  loaded: {config:false, equips:false, partits:false},
+  backend: "pending", canWrite: true, stale: false,
+  tab: "inici", cat: null, filtre: {grup:"", equip:"", pista:""}
+};
+let DB = null;
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const C = () => S.config;
+const cats = () => (Array.isArray(C().categories) && C().categories.length ? C().categories : DEFAULT_CONFIG.categories);
+const catObj = id => cats().find(c => c.id === id) || cats()[0];
+const catName = id => catObj(id)?.nom || "";
+const curCat = () => catObj(S.cat).id;
+const teamCat = t => (t && cats().some(c => c.id === t.cat)) ? t.cat : cats()[0].id;
+const pistes = cat => String(catObj(cat)?.pistes || "Pista 1").split(",").map(s => s.trim()).filter(Boolean);
+const toMin = hm => { const [h, m] = String(hm || "09:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+const fmtMin = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const slotLen = () => (Number(C().durada) || 8) + (Number(C().canvi) || 0);
+function slotMin(i, cat) {
+  let t = toMin(catObj(cat)?.horaInici) + i * slotLen();
+  const pi = C().pausaInici, pd = Number(C().pausaDurada) || 0;
+  if (pi && pd > 0 && t + slotLen() > toMin(pi)) t += pd;
+  return t;
+}
+const slotTime = (i, cat) => fmtMin(slotMin(i, cat));
+const pTime = p => slotTime(p.slot, p.cat);
+const pPista = p => pistes(p.cat)[p.pista] || "Pista " + (p.pista + 1);
+const espais = () => String(C().espais || "").split(",").map(s => s.trim()).filter(Boolean);
+const catEspai = cat => { const e = catObj(cat)?.espai, l = espais(); return l.includes(e) ? e : (l[0] || ""); };
+const pLloc = p => [catEspai(p.cat), pPista(p)].filter(Boolean).join(" · ");
+const catPill = p => `<span class="pill cat">${esc(catName(p.cat))}</span>`;
+const team = id => S.equips[id];
+const teamName = id => team(id)?.nom || "Per determinar";
+const teamColor = id => team(id)?.color || "#cfc8bd";
+const dot = id => `<span class="dot" style="background:${esc(teamColor(id))}"></span>`;
+const matches = cat => Object.entries(S.partits).map(([id, p]) => ({id, ...p, cat: cats().some(c => c.id === p.cat) ? p.cat : cats()[0].id})).filter(p => !cat || p.cat === cat);
+const sortMatches = arr => arr.sort((a, b) => (slotMin(a.slot, a.cat) - slotMin(b.slot, b.cat)) || cats().findIndex(c => c.id === a.cat) - cats().findIndex(c => c.id === b.cat) || (a.pista - b.pista));
+const grups = cat => { const n = Math.max(1, Math.min(8, Number(catObj(cat)?.numGrups) || 1)); return LETTERS.slice(0, n).split(""); };
+const koMida = cat => Number(catObj(cat)?.koMida) || 0;
+const equipsCat = cat => Object.keys(S.equips).filter(id => teamCat(S.equips[id]) === cat);
+function setCat(id, patch) { setConfig({categories: cats().map(c => c.id === id ? {...c, ...patch} : c)}); }
+const isDone = p => p.estat === "fi";
+function fmtDate(d) {
+  if (!d) return "";
+  try { return new Date(d + "T12:00:00").toLocaleDateString("ca-ES", {weekday:"long", day:"numeric", month:"long", year:"numeric"}); }
+  catch { return d; }
+}
+function winnerSide(p) {
+  if (!isDone(p)) return null;
+  const a = Number(p.va) || 0, b = Number(p.vb) || 0;
+  if (a > b) return "a"; if (b > a) return "b";
+  return p.fase === "G" ? "e" : (p.guanyador || null);
+}
+function roundName(n) { return ({2:"Final",4:"Semifinals",8:"Quarts de final",16:"Vuitens de final"})[n] || ("Ronda de " + n); }
+function faseLabel(p) {
+  if (p.fase === "G") return `<span class="pill g">Grup ${esc(p.grup)}</span>`;
+  if (p.fase === "3R") return `<span class="pill ko">3r i 4t</span>`;
+  return `<span class="pill ko">${esc(roundName(p.ronda))}</span>`;
+}
+let toastT;
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3200);
+}
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
+
+/* ============ BACKEND ============ */
+const LOCAL_KEY = "datchball-marato-v1";
+function saveLocal() { ls(LOCAL_KEY, JSON.stringify({config:S.config, equips:S.equips, partits:S.partits})); }
+function loadLocal() {
+  try { const d = JSON.parse(ls(LOCAL_KEY) || "null"); if (d) { S.config = {...DEFAULT_CONFIG, ...d.config}; S.equips = d.equips || {}; S.partits = d.partits || {}; } } catch {}
+}
+// write queue: one write at a time per doc, max 4 in flight overall
+const pend = {}, busy = {}; let inflight = 0; const waiters = [];
+const acquire = () => inflight < 4 ? (inflight++, Promise.resolve()) : new Promise(r => waiters.push(r));
+const release = () => { const w = waiters.shift(); if (w) w(); else inflight--; };
+function write(path, data) {
+  if (S.backend === "local") { saveLocal(); return; }
+  if (!DB) return;
+  pend[path] = {data}; pump(path);
+}
+async function pump(path) {
+  if (busy[path]) return; busy[path] = true;
+  while (pend[path]) {
+    const {data} = pend[path]; delete pend[path];
+    await acquire();
+    try { await doWrite(path, data); }
+    catch (e) {
+      if (e?.code === "unavailable") { await new Promise(r => setTimeout(r, 400 + Math.random() * 800)); try { await doWrite(path, data); } catch (e2) { writeErr(e2); } }
+      else writeErr(e);
+    } finally { release(); }
+  }
+  busy[path] = false;
+}
+const doWrite = (path, data) => data === null ? DB.doc(path).delete() : DB.doc(path).set(data);
+function writeErr(e) {
+  const code = e?.code;
+  if (code === "invalid_argument" || code === "permission-denied") { if (S.canWrite) { S.canWrite = false; render(); } toast("No tens permís per editar aquest torneig."); }
+  else if (code === "quota_exceeded") toast("S'ha arribat al límit d'emmagatzematge.");
+  else if (code === "resource_exhausted") toast("Massa canvis alhora. Torna-ho a provar en uns segons.");
+  else toast("No s'ha pogut desar el canvi. Revisa la connexió.");
+}
+function setConfig(patch) { S.config = {...S.config, ...patch}; write(COL.config, {...S.config}); render(); }
+function setEquip(id, data) { if (data) S.equips[id] = data; else delete S.equips[id]; write(COL.equips + "/" + id, data); }
+function setPartit(id, data) { if (data) S.partits[id] = data; else delete S.partits[id]; write(COL.partits + "/" + id, data); }
+
+async function initBackend() {
+  const fbReady = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && window.firebase;
+  if (!fbReady) {
+    S.backend = "local"; loadLocal(); S.loaded = {config:true, equips:true, partits:true}; render(); return;
+  }
+  try { firebase.initializeApp(FIREBASE_CONFIG); }
+  catch (e) { console.error(e); S.backend = "local"; loadLocal(); S.loaded = {config:true, equips:true, partits:true}; render(); return; }
+  DB = firebase.firestore(); S.backend = "firebase"; S.canWrite = false;
+  const timer = setTimeout(() => { if (!allLoaded()) { S.stale = true; render(); } }, 10000);
+  const done = () => { if (allLoaded()) { clearTimeout(timer); S.stale = false; } };
+  const onErr = e => { console.error(e); clearTimeout(timer); S.loaded = {config:true, equips:true, partits:true}; toast(e?.code === "permission-denied" ? "Les regles de Firebase no permeten llegir les dades. Revisa el README." : "S'ha perdut la connexió amb les dades."); render(); };
+  DB.doc(COL.config).onSnapshot(snap => {
+    S.config = {...DEFAULT_CONFIG, ...(snap.exists ? snap.data() : {})};
+    if (!snap.metadata.fromCache) S.loaded.config = true; done(); render();
+  }, onErr);
+  const coll = (name, key) => DB.collection(name).onSnapshot(snap => {
+    const m = {}; snap.docs.forEach(d => { if (d.exists) m[d.id] = {...d.data()}; });
+    S[key] = m; if (!snap.metadata.fromCache) S.loaded[key] = true; done(); render();
+  }, onErr);
+  coll(COL.equips, "equips"); coll(COL.partits, "partits");
+  firebase.auth().onAuthStateChanged(async u => {
+    S.user = u || null; S.canWrite = false;
+    if (u && u.email) {
+      try { const d = await DB.doc(COL.admins + "/" + u.email.toLowerCase()).get(); S.canWrite = d.exists; }
+      catch (e) { S.canWrite = false; }
+      if (!S.canWrite) toast("Aquest compte no té permís per editar. Pots consultar-ho tot igualment.");
+    }
+    if (!S.canWrite && S.tab === "config") { location.hash = "inici"; return; }
+    render();
+  });
+}
+async function login() {
+  try {
+    const p = new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({hd: DOMINI_CENTRE, prompt: "select_account"});
+    await firebase.auth().signInWithPopup(p);
+  } catch (e) {
+    if (e?.code === "auth/popup-blocked" || e?.code === "auth/operation-not-supported-in-this-environment") {
+      const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({hd: DOMINI_CENTRE});
+      return firebase.auth().signInWithRedirect(p);
+    }
+    if (e?.code === "auth/unauthorized-domain") toast("Aquest domini no està autoritzat a Firebase. Afegeix-lo a Authentication > Settings > Authorized domains.");
+    else if (e?.code !== "auth/popup-closed-by-user" && e?.code !== "auth/cancelled-popup-request") toast("No s'ha pogut iniciar la sessió.");
+  }
+}
+const allLoaded = () => S.loaded.config && S.loaded.equips && S.loaded.partits;
+const canEdit = () => S.canWrite;
+
+/* ============ COMPUTATIONS ============ */
+function standings(cat, g) {
+  const rows = {};
+  equipsCat(cat).filter(id => S.equips[id].grup === g).forEach(id => rows[id] = {id, pj:0, pg:0, pe:0, pp:0, vf:0, vc:0, pts:0});
+  matches(cat).filter(p => p.fase === "G" && p.grup === g && isDone(p)).forEach(p => {
+    const A = rows[p.a], B = rows[p.b]; if (!A || !B) return;
+    const va = Number(p.va) || 0, vb = Number(p.vb) || 0;
+    A.pj++; B.pj++; A.vf += va; A.vc += vb; B.vf += vb; B.vc += va;
+    if (va > vb) { A.pg++; B.pp++; } else if (vb > va) { B.pg++; A.pp++; } else { A.pe++; B.pe++; }
+  });
+  const c = C();
+  Object.values(rows).forEach(r => { r.pts = r.pg * (+c.pG) + r.pe * (+c.pE) + r.pp * (+c.pP); r.dif = r.vf - r.vc; r.grup = g; });
+  return Object.values(rows).sort((x, y) => (y.pts - x.pts) || (y.dif - x.dif) || (y.vf - x.vf) || teamName(x.id).localeCompare(teamName(y.id)));
+}
+function roundRobin(ids) {
+  const t = [...ids]; if (t.length % 2) t.push(null);
+  const n = t.length, rounds = [];
+  for (let r = 0; r < n - 1; r++) {
+    const ms = [];
+    for (let i = 0; i < n / 2; i++) {
+      const a = t[i], b = t[n - 1 - i];
+      if (a && b) ms.push(r % 2 ? [b, a] : [a, b]);
+    }
+    rounds.push(ms);
+    t.splice(1, 0, t.pop());
+  }
+  return rounds;
+}
+function scheduleInto(list, startSlot, P) {
+  let queue = [...list], slot = startSlot, prev = new Set();
+  while (queue.length) {
+    const used = new Set(), placed = [];
+    for (const pass of [0, 1]) {
+      for (const m of queue) {
+        if (placed.length >= P) break;
+        if (m._p || used.has(m.a) || used.has(m.b)) continue;
+        if (pass === 0 && (prev.has(m.a) || prev.has(m.b))) continue;
+        m._p = true; used.add(m.a); used.add(m.b); placed.push(m);
+      }
+    }
+    if (!placed.length) { const m = queue[0]; m._p = true; placed.push(m); }
+    placed.forEach((m, k) => { m.slot = slot; m.pista = k; });
+    queue = queue.filter(m => !m._p); prev = used; slot++;
+  }
+  list.forEach(m => delete m._p);
+  return slot;
+}
+function generarCalendari(cat) {
+  matches(cat).forEach(p => setPartit(p.id, null));
+  const P = pistes(cat).length || 1, all = [];
+  const byGroup = {}; grups(cat).forEach(g => byGroup[g] = roundRobin(equipsCat(cat).filter(id => S.equips[id].grup === g).sort(() => Math.random() - .5)));
+  const maxR = Math.max(0, ...Object.values(byGroup).map(r => r.length));
+  for (let r = 0; r < maxR; r++) grups(cat).forEach(g => (byGroup[g][r] || []).forEach(([a, b], i) => all.push({id:`${cat}-g-${g}-${r + 1}-${i + 1}`, cat, fase:"G", grup:g, ronda:r + 1, a, b})));
+  scheduleInto(all, 0, P);
+  all.forEach(m => { const {id, ...d} = m; setPartit(id, {...d, va:null, vb:null, estat:"pendent", arbitre:""}); });
+  render(); toast(`Calendari de ${catName(cat)} generat: ${all.length} partits.`);
+}
+function seedOrder(n) { let o = [1]; while (o.length < n) { const m = o.length * 2 + 1; o = o.flatMap(s => [s, m - s]); } return o; }
+function generarEliminatories(cat) {
+  const size = koMida(cat);
+  if (!size) return toast("Les eliminatòries estan desactivades a Configuració.");
+  matches(cat).filter(p => p.fase !== "G").forEach(p => setPartit(p.id, null));
+  const tables = grups(cat).map(g => standings(cat, g)), maxLen = Math.max(0, ...tables.map(t => t.length));
+  const seeds = [];
+  for (let pos = 0; pos < maxLen && seeds.length < size; pos++) {
+    const tier = tables.map(t => t[pos]).filter(Boolean).sort((x, y) => (y.pts - x.pts) || (y.dif - x.dif) || (y.vf - x.vf));
+    for (const r of tier) { if (seeds.length < size) seeds.push(r); }
+  }
+  if (seeds.length < size) return toast(`Calen ${size} equips classificats i només n'hi ha ${seeds.length}.`);
+  const order = seedOrder(size), pairs = [];
+  for (let i = 0; i < size; i += 2) pairs.push([seeds[order[i] - 1], seeds[order[i + 1] - 1]]);
+  // evitar enfrontaments del mateix grup a la primera ronda
+  for (let i = 0; i < pairs.length; i++) {
+    if (pairs[i][0].grup !== pairs[i][1].grup) continue;
+    for (let j = pairs.length - 1; j >= 0; j--) {
+      if (j === i) continue;
+      const [a, b] = pairs[i], [c2, d] = pairs[j];
+      if (a.grup !== d.grup && c2.grup !== b.grup) { pairs[i] = [a, d]; pairs[j] = [c2, b]; break; }
+    }
+  }
+  const P = pistes(cat).length || 1;
+  let slot = Math.max(-1, ...matches(cat).filter(p => p.fase === "G").map(p => p.slot)) + 1;
+  const list = [];
+  for (let n = size, first = true; n >= 2; n /= 2, first = false) {
+    const rm = [];
+    for (let k = 0; k < n / 2; k++) rm.push({id:`${cat}-ko-${n}-${k}`, cat, fase:"KO", ronda:n, pos:k, a:first ? pairs[k][0].id : null, b:first ? pairs[k][1].id : null});
+    if (n === 2 && C().tercerLloc && size >= 4) rm.unshift({id:`${cat}-ko-3r`, cat, fase:"3R", ronda:2, pos:0, a:null, b:null});
+    rm.forEach((m, k) => { m.slot = slot + Math.floor(k / P); m.pista = k % P; });
+    slot += Math.ceil(rm.length / P);
+    list.push(...rm);
+  }
+  list.forEach(m => { const {id, ...d} = m; setPartit(id, {...d, va:null, vb:null, estat:"pendent", guanyador:null, arbitre:""}); });
+  render(); toast(`Quadre de ${catName(cat)} generat.`);
+}
+function propagate(id, p) {
+  if (p.fase !== "KO") return;
+  const w = winnerSide(p); if (!w || w === "e") return;
+  const win = w === "a" ? p.a : p.b, lose = w === "a" ? p.b : p.a, cat = p.cat;
+  if (p.ronda > 2) {
+    const nid = `${cat}-ko-${p.ronda / 2}-${Math.floor(p.pos / 2)}`, n = S.partits[nid];
+    if (n) setPartit(nid, {...n, [p.pos % 2 ? "b" : "a"]: win});
+  }
+  const tid = `${cat}-ko-3r`;
+  if (p.ronda === 4 && S.partits[tid]) setPartit(tid, {...S.partits[tid], [p.pos % 2 ? "b" : "a"]: lose});
+}
+function champion(cat) {
+  const fin = S.partits[`${cat}-ko-2-0`];
+  if (fin && isDone(fin)) { const w = winnerSide(fin); if (w === "a" || w === "b") return fin[w]; }
+  return null;
+}
+
+/* ============ RENDER ============ */
+let rq = false, deferred = false;
+function render() {
+  if (rq) return; rq = true;
+  requestAnimationFrame(() => {
+    rq = false;
+    const ae = document.activeElement;
+    if (ae && $("#app").contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !ae.dataset.live) { deferred = true; return; }
+    draw();
+  });
+}
+document.addEventListener("focusout", () => { if (deferred) { deferred = false; setTimeout(render, 50); } });
+
+function draw() {
+  const c = C();
+  $("#hTitle").textContent = c.nom || "Torneig de Datchball";
+  $("#hSub").textContent = [c.subtitol, fmtDate(c.data)].filter(Boolean).join(" · ");
+  const mode = $("#hMode");
+  if (S.backend === "pending") { mode.textContent = "Carregant…"; mode.className = "badge-mode"; }
+  else if (S.backend === "local") { mode.textContent = "Mode local"; mode.className = "badge-mode ro"; }
+  else if (!S.user) { mode.innerHTML = `<button class="auth-btn" data-act="login">Entrar com a professorat</button>`; mode.className = "badge-mode auth"; }
+  else { mode.innerHTML = `<span>${canEdit() ? "Editant" : "Només lectura"}: ${esc(S.user.email)}</span><button class="auth-btn ghost" data-act="logout">Sortir</button>`; mode.className = "badge-mode auth" + (canEdit() ? "" : " ro"); }
+  const tabs = TABS.filter(([k]) => k !== "config" || canEdit());
+  $("#tabs").innerHTML = tabs.map(([k, l]) => `<a href="#${k}" class="${S.tab === k ? "on" : ""}" ${S.tab === k ? 'aria-current="page"' : ""}>${ICONS[k] || ""}<span>${l}</span></a>`).join("");
+  let html = "";
+  if (S.backend === "local") html += `<div class="note">Mode local: les dades només es guarden en aquest navegador. Per compartir-les cal connectar l'app a Firebase (mira el README).</div>`;
+  if (S.stale) html += `<div class="note">Encara no s'han pogut carregar les dades. Pot ser que el que veus no estigui actualitzat.</div>`;
+  if (S.backend === "pending" || (S.backend === "db" && !allLoaded() && !S.stale && !Object.keys(S.equips).length)) {
+    $("#app").innerHTML = html + `<div class="empty"><b>Carregant el torneig…</b></div>`; return;
+  }
+  const view = ({inici:vInici, competicio:vComp, equips:vEquips, normativa:vNorm, config:vConfig})[S.tab] || vInici;
+  $("#app").innerHTML = html + view();
+}
+
+function matchRow(p, opts = {}) {
+  const w = winnerSide(p), done = isDone(p);
+  const cls = s => !done || w === "e" ? "" : (w === s ? "win" : "lose");
+  const sc = done ? `<div class="sc" aria-label="Resultat ${p.va ?? 0} a ${p.vb ?? 0}"><span class="${w === "a" ? "w" : ""}">${p.va ?? 0}</span><span class="${w === "b" ? "w" : ""}">${p.vb ?? 0}</span></div>` : `<div class="sc pend"><span>vs</span></div>`;
+  const st = done ? `<span class="pill fi">Final</span>` : faseLabel(p);
+  const click = canEdit() && !opts.noclick, tm = slotMin(p.slot, p.cat);
+  return `<div class="match ${click ? "click" : ""}" ${click ? `data-act="result" data-id="${esc(p.id)}"` : ""}>
+    <div class="when">${pTime(p)}<small>${esc(pPista(p))}</small>${catEspai(p.cat) ? `<small class="esp">${esc(catEspai(p.cat))}</small>` : ""}</div>
+    <div class="t ${cls("a")}">${dot(p.a)}<span class="tw"><span class="nm">${esc(teamName(p.a))}</span>${respTag(p.a, tm)}</span></div>
+    ${sc}
+    <div class="t r ${cls("b")}"><span class="tw"><span class="nm">${esc(teamName(p.b))}</span>${respTag(p.b, tm)}</span>${dot(p.b)}</div>
+    <div class="st">${opts.cat ? catPill(p) + " " : ""}${st}${p.arbitre ? `<div class="arb">Àrbitre: <b>${esc(p.arbitre)}</b></div>` : ""}</div>
+  </div>`;
+}
+function catHours(cat) {
+  const ms = matches(cat), start = Math.floor(toMin(catObj(cat).horaInici) / 60);
+  const end = ms.length ? Math.ceil(Math.max(...ms.map(p => slotMin(p.slot, p.cat) + slotLen())) / 60) : start + 3;
+  const out = []; for (let h = start; h < Math.max(end, start + 1); h++) out.push(h); return out;
+}
+const respAt = (id, min) => (id && S.equips[id]?.resp?.[Math.floor(min / 60)]) || "";
+const respTag = (id, min) => { const r = respAt(id, min); return r ? `<small class="resp" title="Professor/a responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>${esc(r)}</small>` : ""; };
+function catBar(withAll) {
+  const cur = withAll && S.cat === "" ? "" : curCat();
+  return `<div class="catbar">${withAll ? `<button class="${cur === "" ? "on" : ""}" data-act="cat" data-id="">Totes</button>` : ""}${cats().map(c => `<button class="${cur === c.id ? "on" : ""}" data-act="cat" data-id="${esc(c.id)}">${esc(c.nom)} <span>${equipsCat(c.id).length}</span></button>`).join("")}</div>`;
+}
+function nowAndNext(cat) {
+  const all = sortMatches(matches(cat));
+  const live = [];
+  const pending = all.filter(p => !isDone(p));
+  // per cada categoria, el seu proper torn
+  const next = [], after = [];
+  cats().filter(c => !cat || c.id === cat).forEach(c => {
+    const pc = pending.filter(p => p.cat === c.id);
+    if (!pc.length) return;
+    const s = pc[0].slot; next.push(...pc.filter(p => p.slot === s)); after.push(...pc.filter(p => p.slot !== s).slice(0, 2));
+  });
+  sortMatches(next); sortMatches(after);
+  const last = all.filter(isDone).sort((a, b) => (slotMin(b.slot, b.cat) - slotMin(a.slot, a.cat)) || (b.pista - a.pista)).slice(0, 6);
+  return {all, live, next, after: after.slice(0, 6), last};
+}
+function moneyCard() {
+  const c = C(), r = Number(c.recaptat) || 0, o = Number(c.objectiu) || 0, pct = o ? Math.min(100, Math.round(r / o * 100)) : 0;
+  return `<div class="card money"><h2>Recaptació per La Marató ${canEdit() ? `<button class="btn sm sp" data-act="money">Actualitzar</button>` : ""}</h2>
+    <div class="amount">${r.toLocaleString("ca-ES")} €</div>
+    ${o ? `<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="goal">${pct}% de l'objectiu de ${o.toLocaleString("ca-ES")} €</div>` : ""}
+    ${c.causa ? `<p class="small" style="margin:14px 0 0">${esc(c.causa)}</p>` : ""}</div>`;
+}
+function vInici() {
+  const c = C(), {all, live, next, after, last} = nowAndNext("");
+  const nT = Object.keys(S.equips).length, played = all.filter(isDone).length;
+  const places = [...new Set(cats().map(cc => catEspai(cc.id)).filter(Boolean))];
+  let h = `<div class="intro"><div class="intro-main">
+    ${c.data ? `<p class="intro-date">${esc(fmtDate(c.data).replace(/^./, x => x.toUpperCase()))}</p>` : ""}
+    <h2 class="intro-title">${esc(c.nom)}</h2>
+    <dl class="facts">
+      <div><dt>Tornejos</dt><dd>${cats().length}</dd></div>
+      <div><dt>Equips</dt><dd>${nT}</dd></div>
+      <div><dt>Partits jugats</dt><dd>${played} de ${all.length}</dd></div>
+      <div><dt>Durada</dt><dd>${c.durada} min</dd></div>
+    </dl>
+    ${c.avisos ? `<div class="note info" style="margin:18px 0 0">${esc(c.avisos)}</div>` : ""}
+  </div>${moneyCard()}</div>`;
+  if (nT) {
+    const nowList = sortMatches([...live, ...next]);
+    h += `<div class="grid" style="margin-top:32px">`;
+    h += `<div class="card"><h2>Propers partits</h2>${nowList.map(p => matchRow(p, {cat:true})).join("") || `<div class="empty">No queda cap partit per jugar.</div>`}
+      ${after.length ? `<h3 style="font-size:18px;margin:18px 0 0;color:var(--muted)">Després</h3>${after.map(p => matchRow(p, {cat:true})).join("")}` : ""}</div>`;
+    h += `<div class="card"><h2>Últims resultats</h2>${last.map(p => matchRow(p, {cat:true})).join("") || `<div class="empty">Quan es posi el primer resultat sortirà aquí.</div>`}</div>`;
+    h += `</div>`;
+  }
+  h += `<h2 class="home-head">Tornejos per curs</h2><div class="cats">${cats().map(cc => {
+    const ms = matches(cc.id), d = ms.filter(isDone).length, ch = champion(cc.id);
+    return `<a class="catrow" href="#competicio" data-act="cat" data-id="${esc(cc.id)}" data-go="competicio"><div class="cn">${esc(cc.nom)}</div>
+      <div class="where">${catEspai(cc.id) ? esc(catEspai(cc.id)) + ", " : ""}${esc(pistes(cc.id).join(", "))}. Comença a les ${esc(cc.horaInici)}. ${equipsCat(cc.id).length} equips.</div>
+      ${ch ? `<div class="cw">Campió: ${esc(teamName(ch))}</div>` : `<div class="prog"><i style="width:${ms.length ? Math.round(d / ms.length * 100) : 0}%"></i></div><div class="st2">${ms.length ? `${d} de ${ms.length} partits jugats` : "Encara sense calendari"}</div>`}</a>`;
+  }).join("")}</div>`;
+  if (!nT) h += `<div class="card" style="margin-top:20px"><div class="empty"><b>Per començar</b>${canEdit() ? `Revisa els cursos a <a href="#config">Configuració</a>, afegeix els <a href="#equips">equips</a> de cada curs i genera el <a href="#competicio">calendari</a>.` : "Encara no hi ha equips inscrits."}</div></div>`;
+  if (mapEspai()) h += `<div style="margin-top:32px">${mapHtml("")}</div>`;
+  return h;
+}
+function clashes() {
+  // mateixa pista ocupada alhora per dues categories
+  const occ = {}, out = new Set();
+  matches().forEach(p => {
+    const k = pLloc(p).toLowerCase() + "@" + slotMin(p.slot, p.cat);
+    (occ[k] ||= new Set()).add(p.cat);
+  });
+  Object.entries(occ).forEach(([k, s]) => { if (s.size > 1) { const lbl = k.split("@")[0]; out.add(matches().map(pLloc).find(x => x.toLowerCase() === lbl) || lbl); } });
+  return [...out];
+}
+function restsAt(cat, slot) {
+  const ms = matches(cat).filter(p => p.slot === slot);
+  if (!ms.some(p => p.fase === "G")) return [];
+  const playing = new Set(ms.flatMap(p => [p.a, p.b]));
+  const G = grups(cat), gm = matches(cat).filter(p => p.fase === "G");
+  return equipsCat(cat).filter(id => {
+    const g = S.equips[id].grup; if (!G.includes(g) || playing.has(id)) return false;
+    const sl = gm.filter(p => p.grup === g).map(p => p.slot);
+    return sl.length && slot >= Math.min(...sl) && slot <= Math.max(...sl);
+  }).sort((a, b) => teamName(a).localeCompare(teamName(b)));
+}
+function vCalendari(emb) {
+  const f = S.filtre, all = S.cat === "", cat = all ? "" : curCat();
+  let list = sortMatches(matches(cat));
+  if (!all) {
+    if (f.grup) list = list.filter(p => f.grup === "KO" ? p.fase !== "G" : p.grup === f.grup);
+    if (f.equip) list = list.filter(p => p.a === f.equip || p.b === f.equip);
+  }
+  if (f.pista !== "") list = list.filter(p => pLloc(p) === f.pista || catEspai(p.cat) === f.pista);
+  let h = `<div class="section-head" id="sec-cal"><h2>Calendari${all ? "" : " de " + esc(catName(cat))}</h2><div class="sp">${canEdit() && !all ? `<button class="btn pri" data-act="gencal">Generar calendari</button>` : ""}<button class="btn" data-act="copycal">Copiar calendari</button></div></div>` + (emb ? "" : catBar(true));
+  const cl = clashes();
+  if (cl.length) h += `<div class="note">Hi ha categories que comparteixen pista a la mateixa hora (${esc(cl.join(", "))}). Canvia les pistes o l'hora d'inici a Configuració.</div>`;
+  if (!matches(cat).length) return h + `<div class="card"><div class="empty"><b>Encara no hi ha calendari${all ? "" : " de " + esc(catName(cat))}</b>${canEdit() ? (all ? "Tria una categoria per generar-ne el calendari." : "Afegeix els equips d'aquest curs, assigna'ls un grup i prem «Generar calendari».") : "Els organitzadors encara l'han de publicar."}</div></div>`;
+  const allPistes = [...new Set(sortMatches(matches(cat)).map(pLloc))].sort();
+  const allEspais = all ? [...new Set(cats().map(c => catEspai(c.id)).filter(Boolean))] : [];
+  h += `<div class="filters">
+    ${all ? "" : `<select data-filter="grup"><option value="">Totes les fases</option>${grups(cat).map(g => `<option value="${g}" ${f.grup === g ? "selected" : ""}>Grup ${g}</option>`).join("")}<option value="KO" ${f.grup === "KO" ? "selected" : ""}>Eliminatòries</option></select>
+    <select data-filter="equip"><option value="">Tots els equips</option>${equipsCat(cat).sort((a, b) => S.equips[a].nom.localeCompare(S.equips[b].nom)).map(id => `<option value="${id}" ${f.equip === id ? "selected" : ""}>${esc(S.equips[id].nom)}</option>`).join("")}</select>`}
+    <select data-filter="pista"><option value="">Totes les pistes</option>${allEspais.length > 1 ? allEspais.map(e => `<option value="${esc(e)}" ${f.pista === e ? "selected" : ""}>Tot ${esc(e)}</option>`).join("") : ""}${allPistes.map(p => `<option value="${esc(p)}" ${f.pista === p ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
+  </div>`;
+  if (canEdit()) h += `<p class="small muted" style="margin:-6px 0 12px">Toca un partit per posar-ne el resultat.</p>`;
+  const byTime = {}; list.forEach(p => (byTime[slotMin(p.slot, p.cat)] ||= []).push(p));
+  // torns on l'equip filtrat descansa (perquè també surtin)
+  const restOnly = {};
+  if (!all && f.equip && !f.pista && f.grup !== "KO") {
+    [...new Set(matches(cat).filter(p => p.fase === "G").map(p => p.slot))].forEach(sl => {
+      if (restsAt(cat, sl).includes(f.equip)) { const t = slotMin(sl, cat); restOnly[t] = sl; byTime[t] ||= []; }
+    });
+  }
+  const restLine = t => {
+    const cs = all ? cats().map(c => c.id) : [cat];
+    const parts = cs.map(c => {
+      const sl = restOnly[t] ?? matches(c).find(p => slotMin(p.slot, p.cat) === t)?.slot;
+      if (sl === undefined) return null;
+      let r = restsAt(c, sl);
+      if (!all && f.equip) r = r.filter(id => id === f.equip);
+      if (!r.length) return null;
+      return `${all ? `<b>${esc(catName(c))}:</b> ` : ""}${r.map(id => `<span class="rt">${dot(id)}${esc(teamName(id))}${respAt(id, t) ? `<span class="rr">amb ${esc(respAt(id, t))}</span>` : ""}</span>`).join("")}`;
+    }).filter(Boolean);
+    return parts.length ? `<div class="rest"><span class="rl">Descansa${parts.length > 1 || parts[0].split('class="rt"').length > 2 ? "n" : ""}</span>${parts.join('<span class="sep">·</span>')}</div>` : "";
+  };
+  h += `<div class="card">` + (Object.keys(byTime).map(Number).sort((a, b) => a - b).map(t => {
+    const ms = byTime[t], sl = ms[0]?.slot ?? restOnly[t];
+    return `<div class="slot-head"><h3>${fmtMin(t)}</h3>${all ? "" : `<span class="small muted">Torn ${sl + 1}</span>`}</div>${ms.map(p => matchRow(p, {cat:all})).join("")}${restLine(t)}`;
+  }).join("") || `<div class="empty">Cap partit amb aquests filtres.</div>`) + `</div>`;
+  return h;
+}
+function mapEspai() { return espais().find(e => /inpacsa/i.test(e)) || ""; }
+function curSlot(cat) {
+  const pend = matches(cat).filter(p => !isDone(p)).map(p => p.slot);
+  return pend.length ? Math.min(...pend) : null;
+}
+function mapHtml(hl) {
+  const esp = mapEspai(); if (!esp) return "";
+  // cada curs comença a una pista de futbol sala nova; dues pistes de Datchball per camp
+  const list = [];
+  cats().filter(c => catEspai(c.id) === esp).forEach(c => {
+    pistes(c.id).forEach((nm, i) => list.push({cat:c.id, i, nm}));
+    if (list.length % 2) list.push(null);
+  });
+  const nCourts = Math.max(3, Math.ceil(list.length / 2));
+  const W = 230, PAD = 16, VW = nCourts * W + PAD * 2 - 20, VH = 640;
+  const trunc = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+  const T = (x, y, txt, o = "") => `<text x="${x}" y="${y}" ${o}>${esc(txt)}</text>`;
+  let svg = "";
+  for (let k = 0; k < nCourts; k++) {
+    const x = PAD + k * W, w = W - 20, y = 34, h = 480, cx = x + w / 2;
+    const pair = [list[k * 2], list[k * 2 + 1]];
+    const cs = [...new Set(pair.filter(Boolean).map(p => p.cat))];
+    const dim = hl && !cs.includes(hl) ? ' opacity="0.35"' : "";
+    svg += `<g${dim}>`;
+    svg += T(cx, y - 12, `Pista de futbol sala ${k + 1}`, 'class="m-tt" text-anchor="middle"');
+    svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="m-fs"/>`;
+    svg += `<rect x="${cx - 30}" y="${y}" width="60" height="10" class="m-goal"/><rect x="${cx - 30}" y="${y + h - 10}" width="60" height="10" class="m-goal"/>`;
+    // pistes de datchball
+    [[y + 22, pair[0]], [y + h - 22 - 150, pair[1]]].forEach(([py, pp]) => {
+      const px = x + 10, pw = w - 20, ph = 150;
+      if (!pp) { svg += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="4" class="m-empty"/>` + T(cx, py + ph / 2 + 4, "Sense ús", 'class="m-sm m-halo" text-anchor="middle"'); return; }
+      const on = hl === pp.cat;
+      svg += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="4" class="m-dc${on ? " on" : ""}"/>`;
+      svg += `<line x1="${cx}" y1="${py}" x2="${cx}" y2="${py + ph}" class="m-mid"/>`;
+      svg += T(px + 8, py + 18, pp.nm, 'class="m-pn"') + T(px + pw - 8, py + 18, catName(pp.cat), 'class="m-cat" text-anchor="end"');
+      const nx = sortMatches(matches(pp.cat).filter(p => p.pista === pp.i && !isDone(p)))[0];
+      if (nx) {
+        svg += T(cx, py + 46, nx.slot === curSlot(pp.cat) ? `Ara · ${pTime(nx)}` : `Proper · ${pTime(nx)}`, 'class="m-sm m-halo" text-anchor="middle"');
+        [[nx.a, px + pw / 4], [nx.b, px + pw * 3 / 4]].forEach(([id, qx]) => {
+          svg += `<rect x="${qx - 14}" y="${py + 70}" width="28" height="6" rx="1" fill="${esc(teamColor(id))}"/>`;
+          svg += T(qx, py + 98, trunc(teamName(id), 10), 'class="m-tm" text-anchor="middle"');
+        });
+      } else svg += T(cx, py + ph / 2 + 4, matches(pp.cat).length ? "Partits acabats" : "Sense calendari", 'class="m-sm m-halo" text-anchor="middle"');
+    });
+    // zona de descans
+    const ry = y + 22 + 150 + 18, rh = h - 2 * (22 + 150) - 36;
+    svg += `<rect x="${x + 10}" y="${ry}" width="${w - 20}" height="${rh}" rx="8" class="m-rest"/>`;
+    svg += T(cx, ry + 22, "Zona de descans", 'class="m-rt" text-anchor="middle"');
+    const rests = cs.flatMap(c => { const sl = curSlot(c); return sl === null ? [] : restsAt(c, sl); });
+    if (rests.length) rests.slice(0, 3).forEach((id, j) => { svg += `<circle cx="${cx - 52}" cy="${ry + 44 + j * 18}" r="5" fill="${esc(teamColor(id))}"/>` + T(cx - 42, ry + 48 + j * 18, trunc(teamName(id), 14), 'class="m-tm"'); });
+    else svg += T(cx, ry + 50, cs.length ? "Cap equip descansa ara" : "", 'class="m-sm" text-anchor="middle"');
+    svg += `</g>`;
+  }
+  // grades a la part inferior (orientació)
+  const gy = 540, gx = PAD, gw = VW - PAD * 2, gh = 84;
+  svg += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="8" class="m-gr"/>`;
+  for (let r = 1; r < 4; r++) svg += `<line x1="${gx + 8}" y1="${gy + r * gh / 4}" x2="${gx + gw - 8}" y2="${gy + r * gh / 4}" class="m-grl"/>`;
+  svg += `<rect x="${VW / 2 - 90}" y="${gy + gh / 2 - 15}" width="180" height="30" rx="15" class="m-grb"/>` + T(VW / 2, gy + gh / 2 + 5, "Grades", 'class="m-grt" text-anchor="middle"');
+  const others = cats().filter(c => catEspai(c.id) !== esp);
+  return `<div class="card map-card" id="sec-map"><h2>Pistes de ${esc(esp)}</h2>
+    <div class="map-wrap"><svg viewBox="0 0 ${VW} ${VH}" class="map" role="img" aria-label="Mapa de pistes de ${esc(esp)}">${svg}</svg></div>
+    <p class="small muted" style="margin:10px 0 0">A cada pista surt el partit que toca ara (o el proper) i, a la zona de descans, l'equip que descansa en aquell torn. Les pistes s'assignen per ordre segons la Configuració: cada pista de futbol sala porta dues pistes de Datchball.${others.length ? ` ${others.map(c => `${esc(c.nom)} juga a ${esc(catEspai(c.id))}`).join(" · ")}.` : ""}</p></div>`;
+}
+function vComp() {
+  let h = catBar(true);
+  if (S.cat === "") return h + `<p class="small muted" style="margin:-4px 0 14px">Tria un curs per veure'n la classificació i el quadre d'eliminatòries.</p>` + vCalendari(true);
+  const cat = curCat(), hasKO = koMida(cat) > 0, onMap = mapEspai() && catEspai(cat) === mapEspai();
+  h += `<p class="comp-where">${catEspai(cat) ? `Juga a <b>${esc(catEspai(cat))}</b>, ` : ""}${esc(pistes(cat).join(", "))}. Primer partit a les ${esc(catObj(cat).horaInici)}.</p>`;
+  h += `<div class="jump"><button data-act="jump" data-id="sec-class">Classificació</button>${hasKO ? `<button data-act="jump" data-id="sec-ko">Eliminatòries</button>` : ""}<button data-act="jump" data-id="sec-cal">Calendari</button>${onMap ? `<button data-act="jump" data-id="sec-map">Mapa</button>` : ""}</div>`;
+  h += `<section>${vClass(true)}</section>`;
+  if (hasKO) h += `<section class="comp-sec">${vKO(true)}</section>`;
+  h += `<section class="comp-sec">${vCalendari(true)}</section>`;
+  if (onMap) h += `<section class="comp-sec">${mapHtml(cat)}</section>`;
+  return h;
+}
+function standingsTable(cat, g, big) {
+  const rows = standings(cat, g), q = qualifiersPerGroup(cat);
+  if (!rows.length) return `<div class="empty small">Sense equips</div>`;
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Equip</th><th>PJ</th><th>G</th><th>E</th><th>P</th>${big ? "" : '<th class="hm">VF</th><th class="hm">VC</th>'}<th>Dif</th><th>Pts</th></tr></thead><tbody>
+  ${rows.map((r, i) => `<tr class="${i < q ? "q" : ""}"><td class="pos">${i + 1}</td><td class="tm"><div>${dot(r.id)}${esc(teamName(r.id))}</div></td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td>${big ? "" : `<td class="hm">${r.vf}</td><td class="hm">${r.vc}</td>`}<td>${r.dif > 0 ? "+" : ""}${r.dif}</td><td class="pts">${r.pts}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function qualifiersPerGroup(cat) { const s = koMida(cat); return s ? Math.floor(s / grups(cat).length) : 0; }
+function vClass(emb) {
+  const cat = curCat();
+  let h = `<div class="section-head" id="sec-class"><h2>Classificació de ${esc(catName(cat))}</h2></div>` + (emb ? "" : catBar(false));
+  if (!equipsCat(cat).length) return h + `<div class="card"><div class="empty"><b>Encara no hi ha equips de ${esc(catName(cat))}</b></div></div>`;
+  h += `<div class="grid g2">${grups(cat).map(g => `<div class="card"><h2>Grup ${g}</h2>${standingsTable(cat, g)}</div>`).join("")}</div>`;
+  h += `<p class="small muted" style="margin-top:12px">PJ partits jugats · G/E/P guanyats, empatats, perduts · VF/VC jugadors vius a favor/en contra · Dif diferència · Victòria ${C().pG} pts, empat ${C().pE}, derrota ${C().pP}. ${qualifiersPerGroup(cat) ? "La línia de color marca les posicions que passen a les eliminatòries." : ""}</p>`;
+  return h;
+}
+function bmBox(p) {
+  const w = winnerSide(p), done = isDone(p);
+  const row = s => { const id = p[s]; const cl = !id ? "tbd" : done ? (w === s ? "w" : "l") : ""; return `<div class="row ${cl}">${dot(id)}<span class="nm">${esc(teamName(id))}</span><span class="v">${done ? (p["v" + s] ?? 0) : ""}</span></div>`; };
+  const click = canEdit();
+  return `<div class="bm ${click ? "click" : ""}" ${click ? `data-act="result" data-id="${esc(p.id)}"` : ""}>${row("a")}${row("b")}<div class="foot"><span>${pTime(p)} · ${esc(pLloc(p))}</span><span>${done ? "Final" : ""}</span></div></div>`;
+}
+function bracketHtml(cat) {
+  const ko = matches(cat).filter(p => p.fase === "KO"), third = matches(cat).find(p => p.fase === "3R");
+  if (!ko.length) return "";
+  const sizes = [...new Set(ko.map(p => p.ronda))].sort((a, b) => b - a);
+  let h = `<div class="bracket">${sizes.map(n => `<div class="round"><h3>${roundName(n)}</h3><div class="col">${ko.filter(p => p.ronda === n).sort((a, b) => a.pos - b.pos).map(bmBox).join("")}</div></div>`).join("")}</div>`;
+  if (third) h += `<div style="max-width:260px;margin-top:16px"><div class="round"><h3 style="text-align:left">3r i 4t lloc</h3>${bmBox(third)}</div></div>`;
+  const ch = champion(cat);
+  if (ch) h += `<div class="champ"><div><div class="lbl">Campió de ${esc(catName(cat))}</div><b>${esc(teamName(ch))}</b></div></div>`;
+  return h;
+}
+function vKO(emb) {
+  const cat = curCat(), size = koMida(cat);
+  let h = `<div class="section-head" id="sec-ko"><h2>Eliminatòries de ${esc(catName(cat))}</h2><div class="sp">${canEdit() && size ? `<button class="btn pri" data-act="genko">Generar quadre</button>` : ""}</div></div>` + (emb ? "" : catBar(false));
+  if (!size) return h + `<div class="card"><div class="empty"><b>Sense eliminatòries</b>${canEdit() ? `Pots activar-les per a aquest curs a <a href="#config">Configuració</a>.` : "Aquest torneig només té fase de grups."}</div></div>`;
+  const b = bracketHtml(cat);
+  if (!b) return h + `<div class="card"><div class="empty"><b>El quadre de ${esc(catName(cat))} encara no està generat</b>Passen ${size} equips a ${roundName(size).toLowerCase()}. ${canEdit() ? "Quan acabi la fase de grups, prem «Generar quadre»." : ""}</div></div>`;
+  if (canEdit()) h += `<p class="small muted" style="margin:-6px 0 12px">Toca un partit per posar-hi el resultat (el guanyador passa automàticament a la ronda següent) o per canviar-ne els equips manualment.</p>`;
+  return h + `<div class="card">${b}</div>`;
+}
+function vEquips() {
+  const cat = curCat(), ids = equipsCat(cat), G = grups(cat);
+  let h = `<div class="section-head"><h2>Equips</h2><div class="sp">${canEdit() ? `<button class="btn" data-act="sorteig" ${ids.length < 2 ? "disabled" : ""}>Sortejar grups de ${esc(catName(cat))}</button><button class="btn pri" data-act="addteam">+ Afegir equip a ${esc(catName(cat))}</button>` : ""}</div></div>` + catBar(false);
+  if (!ids.length) return h + `<div class="card"><div class="empty"><b>Encara no hi ha equips de ${esc(catName(cat))}</b>${canEdit() ? "Afegeix-los un a un amb «Afegir equip»." : ""}</div></div>`;
+  h += `<div class="grid g2">` + [...G, ""].map(g => {
+    const list = ids.filter(id => g ? S.equips[id].grup === g : !G.includes(S.equips[id].grup)).sort((a, b) => S.equips[a].nom.localeCompare(S.equips[b].nom));
+    if (g === "" && !list.length) return "";
+    return `<div class="card group-box"><h3>${g ? "Grup " + g : "Sense grup"} <span class="muted small">${list.length} equips</span></h3><div class="grid" style="gap:8px">${list.map(id => {
+      const t = S.equips[id];
+      return `<div class="team-card">${dot(id)}<div style="min-width:0"><div class="nm">${esc(t.nom)}${t.curs ? ` <span class="muted small" style="font-weight:500">· ${esc(t.curs)}</span>` : ""}</div>${t.jugadors ? `<div class="pl">${esc(t.jugadors)}</div>` : ""}</div>${canEdit() ? `<div class="act"><button class="btn ghost sm" data-act="editteam" data-id="${id}">Editar</button></div>` : ""}</div>`;
+    }).join("") || `<div class="muted small">Cap equip</div>`}</div></div>`;
+  }).join("") + `</div>`;
+  const hrs = catHours(cat), sorted = [...ids].sort((a, b) => S.equips[a].nom.localeCompare(S.equips[b].nom));
+  h += `<div class="card" style="margin-top:16px"><h2>Professorat responsable per hores</h2>
+    <p class="small muted" style="margin:-6px 0 12px">Qui acompanya cada grup classe a cada hora. Surt al calendari al costat de cada equip.${canEdit() ? " Escriu el nom i es desa sol." : ""}</p>
+    <div class="tbl-wrap"><table class="tbl resp-tbl"><thead><tr><th style="text-align:left">Equip</th>${hrs.map(x => `<th>${x}h – ${x + 1}h</th>`).join("")}</tr></thead><tbody>
+    ${sorted.map(id => `<tr><td class="tm"><div>${dot(id)}${esc(teamName(id))}</div></td>${hrs.map(x => {
+      const v = S.equips[id].resp?.[x] || "";
+      return `<td>${canEdit() ? `<input class="resp-in" data-resp="${id}" data-h="${x}" value="${esc(v)}" placeholder="—">` : esc(v) || '<span class="muted">—</span>'}</td>`;
+    }).join("")}</tr>`).join("")}
+    </tbody></table></div></div>`;
+  return h;
+}
+function mdLite(src) {
+  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  let out = "", inList = false;
+  String(src || "").split("\n").forEach(line => {
+    const l = line.trim();
+    if (/^-\s+/.test(l)) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inl(l.replace(/^-\s+/, ""))}</li>`; return; }
+    if (inList) { out += "</ul>"; inList = false; }
+    if (/^#{1,3}\s+/.test(l)) out += `<h3>${inl(l.replace(/^#{1,3}\s+/, ""))}</h3>`;
+    else if (l) out += `<p>${inl(l)}</p>`;
+  });
+  if (inList) out += "</ul>";
+  return out;
+}
+let editingNorm = false;
+function vNorm() {
+  let h = `<div class="section-head"><h2>Normativa</h2><div class="sp">${canEdit() && !editingNorm ? `<button class="btn" data-act="editnorm">Editar normativa</button>` : ""}<button class="btn" data-act="copynorm">Copiar text</button></div></div>`;
+  if (editingNorm) return h + `<div class="card"><div class="f"><label>Text de la normativa</label><textarea id="normTxt" style="min-height:420px;font-family:ui-monospace,monospace;font-size:13px">${esc(C().normativa)}</textarea><span class="hint">«## Títol» per a un apartat, «- » per a cada norma, **text** per a negreta.</span></div><div class="acts" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-act="resetnorm">Restaurar la normativa per defecte</button><button class="btn" data-act="cancelnorm">Cancel·lar</button><button class="btn pri" data-act="savenorm">Desar</button></div></div>`;
+  return h + `<div class="card rules">${mdLite(C().normativa)}</div>`;
+}
+
+/* ---- config ---- */
+function vConfig() {
+  const c = C();
+  const inp = (k, label, type = "text", extra = "") => `<div class="f"><label for="c_${k}">${label}</label><input id="c_${k}" data-cfg="${k}" type="${type}" value="${esc(c[k])}" ${extra}></div>`;
+  const catCard = cc => `<div class="catcfg">
+    <div class="frow">
+      <div class="f"><label>Nom</label><input data-catcfg="nom" data-cat="${esc(cc.id)}" value="${esc(cc.nom)}"></div>
+      <div class="f"><label>Hora d'inici</label><input type="time" data-catcfg="horaInici" data-cat="${esc(cc.id)}" value="${esc(cc.horaInici)}"></div>
+    </div>
+    <div class="f"><label>Espai</label><select data-catcfg="espai" data-cat="${esc(cc.id)}">${espais().map(e => `<option ${catEspai(cc.id) === e ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></div>
+    <div class="f"><label>Pistes (separades per comes)</label><input data-catcfg="pistes" data-cat="${esc(cc.id)}" value="${esc(cc.pistes)}"></div>
+    <div class="frow">
+      <div class="f"><label>Grups</label><select data-catcfg="numGrups" data-cat="${esc(cc.id)}">${[1,2,3,4,5,6,7,8].map(n => `<option ${+cc.numGrups === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      <div class="f"><label>Eliminatòries</label><select data-catcfg="koMida" data-cat="${esc(cc.id)}">${[[0,"Sense"],[2,"Final"],[4,"Semifinals"],[8,"Quarts"],[16,"Vuitens"]].map(([v, l]) => `<option value="${v}" ${+cc.koMida === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    </div>
+    <div class="small muted" style="display:flex;align-items:center;gap:8px">${equipsCat(cc.id).length} equips · ${matches(cc.id).length} partits${cats().length > 1 ? `<button class="btn ghost sm danger" style="margin-left:auto" data-act="delcat" data-id="${esc(cc.id)}">Eliminar categoria</button>` : ""}</div>
+  </div>`;
+  return `<div class="section-head"><h2>Configuració</h2></div>
+  <div class="card" style="margin-bottom:16px"><h2>Categories (tornejos) <button class="btn sm sp" data-act="addcat">+ Afegir categoria</button></h2>
+    <p class="small muted" style="margin-top:-4px">Cada categoria és un torneig independent, amb els seus equips, calendari, classificació i campió. Si dues categories juguen al mateix espai i alhora, posa'ls pistes diferents; si comparteixen pista, posa'ls hores d'inici diferents.</p>
+    <div class="grid g4">${cats().map(catCard).join("")}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>La jornada</h2>
+      ${inp("nom", "Nom del torneig")}${inp("subtitol", "Subtítol")}
+      <div class="frow">${inp("data", "Data", "date")}${inp("lloc", "Lloc (text de portada)")}</div>
+      <div class="f"><label for="c_espais">Espais de joc (separats per comes)</label><input id="c_espais" data-cfg="espais" value="${esc(c.espais)}"><span class="hint">A cada categoria pots triar en quin d'aquests espais juga.</span></div>
+      <div class="f"><label for="c_avisos">Avís destacat a la portada</label><input id="c_avisos" data-cfg="avisos" value="${esc(c.avisos)}" placeholder="p. ex. Els equips de 1r ESO cal que portin pitralls"></div>
+    </div>
+    <div class="card"><h2>Partits</h2>
+      <div class="frow">${inp("durada", "Durada del partit (min)", "number", 'min="1" max="60"')}${inp("canvi", "Canvi entre partits (min)", "number", 'min="0" max="30"')}</div>
+      <div class="frow">${inp("pausaInici", "Inici de l'esbarjo (opcional)", "time")}${inp("pausaDurada", "Durada esbarjo (min)", "number", 'min="0" max="120"')}</div>
+      <label class="chk"><input type="checkbox" data-cfg="tercerLloc" ${c.tercerLloc ? "checked" : ""}> Partit pel 3r i 4t lloc a les eliminatòries</label>
+      <div class="frow">${inp("jugadors", "Jugadors a pista", "number", 'min="1" max="15"')}${inp("pG", "Punts victòria", "number")}${inp("pE", "Punts empat", "number")}${inp("pP", "Punts derrota", "number")}</div>
+      <p class="small muted" style="margin:0">Les hores dels calendaris es recalculen soles si canvies aquests valors. Si hi ha més grups que places a les eliminatòries, passen primer els primers de grup i després els millors segons.</p>
+    </div>
+    <div class="card"><h2>La Marató</h2>
+      <div class="frow">${inp("recaptat", "Recaptat (€)", "number", 'min="0" step="0.5"')}${inp("objectiu", "Objectiu (€)", "number", 'min="0"')}</div>
+      <div class="f"><label for="c_causa">Text sobre la causa</label><textarea id="c_causa" data-cfg="causa" placeholder="Explica a què es destinen els diners d'aquesta edició">${esc(c.causa)}</textarea></div>
+    </div>
+    <div class="card"><h2>Qui pot editar</h2>
+      <p class="small" style="margin-top:0">Tothom qui tingui l'enllaç pot consultar el torneig sense iniciar sessió. Només pot fer canvis el professorat que entra amb el compte de Google del centre i que té el correu a la llista <b>dtb_admins</b> de Firestore.</p>
+      <p class="small" style="margin-bottom:0">Per afegir-hi algú: Consola de Firebase, Firestore, col·lecció <b>dtb_admins</b>, document nou amb el correu com a ID.</p>
+    </div>
+    <div class="card"><h2>Còpies de seguretat</h2>
+      <p class="small" style="margin-top:0">Descarrega una còpia de tot el torneig o recupera'n una. Importar substitueix les dades actuals.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="export">Descarregar còpia</button><button class="btn" data-act="import">Importar còpia</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="card danger-zone"><h2>Zona perillosa</h2>
+      <p class="small muted" style="margin-top:0">Aquestes accions afecten <b>tots</b> els cursos i no es poden desfer.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" data-act="delresults">Esborrar tots els resultats</button><button class="btn danger" data-act="delcal">Esborrar tots els calendaris</button><button class="btn danger" data-act="delall">Esborrar-ho tot</button></div>
+    </div>
+  </div>`;
+}
+
+/* ============ MODALS ============ */
+function modal(html, onMount) {
+  closeModal();
+  const bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "modalBg";
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  bg.addEventListener("mousedown", e => { if (e.target === bg) closeModal(); });
+  document.body.appendChild(bg);
+  onMount && onMount(bg.querySelector(".modal"));
+}
+function closeModal() { const m = $("#modalBg"); if (m) m.remove(); if (deferred) { deferred = false; render(); } }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+function confirmBox(title, text, yesLabel, onYes) {
+  modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn" data-m="no">Cancel·lar</button><button class="btn pri" data-m="yes">${esc(yesLabel)}</button></div>`, m => {
+    m.querySelector('[data-m="no"]').onclick = closeModal;
+    m.querySelector('[data-m="yes"]').onclick = () => { closeModal(); onYes(); };
+  });
+}
+function teamModal(id) {
+  const t = id ? {...S.equips[id], cat:teamCat(S.equips[id])} : {nom:"", curs:"", grup:"", jugadors:"", cat:curCat(), color:COLORS[equipsCat(curCat()).length % COLORS.length]};
+  modal(`<h2>${id ? "Editar equip" : "Nou equip"} <span class="pill cat">${esc(catName(t.cat))}</span></h2>
+    <div class="f"><label>Nom de l'equip</label><input id="tNom" value="${esc(t.nom)}" placeholder="p. ex. Els Llamps" maxlength="40"></div>
+    <div class="frow"><div class="f"><label>Curs / grup classe</label><input id="tCurs" value="${esc(t.curs)}" placeholder="p. ex. ${esc(catName(t.cat))} B"></div>
+    <div class="f"><label>Grup del torneig</label><select id="tGrup"><option value="">Sense grup</option>${grups(t.cat).map(g => `<option ${t.grup === g ? "selected" : ""}>${g}</option>`).join("")}</select></div></div>
+    <div class="f"><label>Categoria</label><select id="tCat">${cats().map(c => `<option value="${esc(c.id)}" ${t.cat === c.id ? "selected" : ""}>${esc(c.nom)}</option>`).join("")}</select></div>
+    <div class="f"><label>Jugadors/es</label><textarea id="tJug" placeholder="Noms separats per comes">${esc(t.jugadors)}</textarea></div>
+    <div class="f"><label>Color</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="tCols">${COLORS.map(c => `<button type="button" data-c="${c}" style="width:28px;height:28px;border-radius:8px;border:2px solid ${c === t.color ? "var(--ink)" : "transparent"};background:${c};cursor:pointer" aria-label="Color"></button>`).join("")}</div></div>
+    <div class="acts">${id ? `<button class="btn danger" data-m="del" style="margin-right:auto">Eliminar</button>` : ""}<button class="btn" data-m="no">Cancel·lar</button><button class="btn pri" data-m="ok">Desar</button></div>`, m => {
+    let color = t.color;
+    m.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { color = b.dataset.c; m.querySelectorAll("[data-c]").forEach(x => x.style.borderColor = x.dataset.c === color ? "var(--ink)" : "transparent"); });
+    m.querySelector("#tNom").focus();
+    m.querySelector('[data-m="no"]').onclick = closeModal;
+    const del = m.querySelector('[data-m="del"]');
+    if (del) del.onclick = () => confirmBox("Eliminar equip", `Segur que vols eliminar «${t.nom}»? Els seus partits quedaran sense rival.`, "Eliminar", () => { setEquip(id, null); render(); });
+    m.querySelector('[data-m="ok"]').onclick = () => {
+      const nom = m.querySelector("#tNom").value.trim();
+      if (!nom) { m.querySelector("#tNom").focus(); return toast("Posa un nom a l'equip."); }
+      const ncat = m.querySelector("#tCat").value;
+      setEquip(id || uid(), {...(id ? S.equips[id] : {}), nom, cat:ncat, curs:m.querySelector("#tCurs").value.trim(), grup:ncat === t.cat ? m.querySelector("#tGrup").value : "", jugadors:m.querySelector("#tJug").value.trim(), color});
+      closeModal(); render();
+    };
+  });
+}
+function resultModal(id) {
+  const p = S.partits[id]; if (!p) return;
+  const max = Math.max(1, Number(C().jugadors) || 6);
+  let va = p.va ?? (isDone(p) ? 0 : null), vb = p.vb ?? (isDone(p) ? 0 : null), estat = p.estat === "fi" ? "fi" : "pendent", g = p.guanyador || null;
+  if (va === null) va = 0; if (vb === null) vb = 0;
+  const isKO = p.fase !== "G";
+  const allTeams = Object.entries(S.equips).filter(([, t]) => teamCat(t) === (p.cat || cats()[0].id)).sort((a, b) => a[1].nom.localeCompare(b[1].nom));
+  const teamSel = (side) => `<select data-side="${side}" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:8px"><option value="">Per determinar</option>${allTeams.map(([tid, t]) => `<option value="${tid}" ${p[side] === tid ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select>`;
+  const pc = {...p, cat:p.cat || cats()[0].id};
+  modal(`<h2>${catPill(pc)} ${faseLabel(p)} <span style="font-size:15px;font-weight:600" class="muted">${pTime(pc)} · ${esc(pLloc(pc))}</span></h2>
+    <div class="small muted" style="margin-bottom:4px">Jugadors vius a pista al final del partit</div>
+    <div class="score-ed">
+      <div class="side">${isKO ? teamSel("a") : `<div class="nm">${dot(p.a)}${esc(teamName(p.a))}</div>`}<div class="stepper"><button data-st="a" data-d="-1">−</button><output id="oA">${va}</output><button data-st="a" data-d="1">+</button></div></div>
+      <div class="vs">vs</div>
+      <div class="side">${isKO ? teamSel("b") : `<div class="nm">${esc(teamName(p.b))}${dot(p.b)}</div>`}<div class="stepper"><button data-st="b" data-d="-1">−</button><output id="oB">${vb}</output><button data-st="b" data-d="1">+</button></div></div>
+    </div>
+    <div id="tieBox"></div>
+    <div class="f"><label>Estat</label><div class="seg" id="seg">${[["pendent","Pendent"],["fi","Final"]].map(([k, l]) => `<button data-e="${k}" class="${estat === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    <div class="f"><label>Àrbitre (opcional)</label><input id="rArb" value="${esc(p.arbitre || "")}" placeholder="Nom de l'àrbitre"></div>
+    <div class="acts"><button class="btn" data-m="no">Cancel·lar</button><button class="btn pri" data-m="ok">Desar</button></div>`, m => {
+    const tie = () => {
+      const box = m.querySelector("#tieBox");
+      if (isKO && va === vb && estat === "fi") {
+        box.innerHTML = `<div class="f"><label>Empat: qui guanya la mort sobtada?</label><div class="seg">${["a","b"].map(s => `<button data-g="${s}" class="${g === s ? "on" : ""}">${esc(teamName(m.querySelector(`[data-side="${s}"]`)?.value || p[s]))}</button>`).join("")}</div></div>`;
+        box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { g = b.dataset.g; tie(); });
+      } else box.innerHTML = "";
+    };
+    m.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
+      const d = +b.dataset.d;
+      if (b.dataset.st === "a") { va = Math.max(0, Math.min(max, va + d)); m.querySelector("#oA").textContent = va; }
+      else { vb = Math.max(0, Math.min(max, vb + d)); m.querySelector("#oB").textContent = vb; }
+      if (estat === "pendent") { estat = "fi"; m.querySelectorAll("[data-e]").forEach(x => x.classList.toggle("on", x.dataset.e === estat)); }
+      tie();
+    });
+    m.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { estat = b.dataset.e; m.querySelectorAll("[data-e]").forEach(x => x.classList.toggle("on", x === b)); tie(); });
+    m.querySelectorAll("[data-side]").forEach(s => s.onchange = tie);
+    tie();
+    m.querySelector('[data-m="no"]').onclick = closeModal;
+    m.querySelector('[data-m="ok"]').onclick = () => {
+      if (isKO && estat === "fi" && va === vb && !g) return toast("Tria qui guanya la mort sobtada.");
+      const np = {...p, va:estat === "pendent" ? null : va, vb:estat === "pendent" ? null : vb, estat, guanyador:isKO && va === vb ? g : null, arbitre:m.querySelector("#rArb").value.trim()};
+      if (isKO) { np.a = m.querySelector('[data-side="a"]').value || null; np.b = m.querySelector('[data-side="b"]').value || null; }
+      np.cat = pc.cat; setPartit(id, np); propagate(id, np);
+      closeModal(); render(); toast(estat === "fi" ? "Resultat desat." : "Partit actualitzat.");
+    };
+  });
+}
+function moneyModal() {
+  modal(`<h2>Recaptació</h2><div class="frow"><div class="f"><label>Recaptat fins ara (€)</label><input id="mR" type="number" min="0" step="0.5" value="${esc(C().recaptat)}"></div><div class="f"><label>Objectiu (€)</label><input id="mO" type="number" min="0" value="${esc(C().objectiu)}"></div></div>
+  <div class="f"><label>Sumar una aportació (€)</label><input id="mAdd" type="number" min="0" step="0.5" placeholder="p. ex. 25"></div>
+  <div class="acts"><button class="btn" data-m="no">Cancel·lar</button><button class="btn pri" data-m="ok">Desar</button></div>`, m => {
+    m.querySelector('[data-m="no"]').onclick = closeModal;
+    m.querySelector('[data-m="ok"]').onclick = () => {
+      const r = (Number(m.querySelector("#mR").value) || 0) + (Number(m.querySelector("#mAdd").value) || 0);
+      closeModal(); setConfig({recaptat:Math.round(r * 100) / 100, objectiu:Number(m.querySelector("#mO").value) || 0});
+    };
+  });
+}
+
+/* ============ COPY ============ */
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast("Copiat al porta-retalls."); }
+  catch { modal(`<h2>Copia el text</h2><div class="f"><textarea style="min-height:300px" readonly>${esc(txt)}</textarea></div><div class="acts"><button class="btn pri" data-m="no">Tancar</button></div>`, m => { m.querySelector("textarea").select(); m.querySelector('[data-m="no"]').onclick = closeModal; }); }
+}
+function restTxt(ms, cat) {
+  const out = [];
+  [...new Set(ms.map(p => p.cat))].forEach(c => {
+    const sl = ms.find(p => p.cat === c).slot, r = restsAt(c, sl);
+    const tm = slotMin(sl, c);
+    if (r.length) out.push(`  Descansa${r.length > 1 ? "n" : ""}${cat ? "" : " (" + catName(c) + ")"}: ${r.map(id => teamName(id) + (respAt(id, tm) ? ` (resp.: ${respAt(id, tm)})` : "")).join(", ")}`);
+  });
+  return out.length ? "\n" + out.join("\n") : "";
+}
+function calText() {
+  const cat = S.cat === "" ? "" : curCat();
+  const by = {}; sortMatches(matches(cat)).forEach(p => (by[slotMin(p.slot, p.cat)] ||= []).push(p));
+  return `${C().nom}${cat ? " · " + catName(cat) : ""}\n${[C().subtitol, fmtDate(C().data)].filter(Boolean).join(" · ")}\n\n` + Object.keys(by).map(Number).sort((a, b) => a - b).map(t => `${fmtMin(t)}\n` + by[t].map(p => `  ${cat ? "" : catName(p.cat) + " · "}${pLloc(p)}: ${teamName(p.a)} vs ${teamName(p.b)}${isDone(p) ? `  (${p.va}-${p.vb})` : ""}  [${p.fase === "G" ? "Grup " + p.grup : p.fase === "3R" ? "3r i 4t" : roundName(p.ronda)}]${p.arbitre ? " · Àrbitre: " + p.arbitre : ""}${respAt(p.a, t) || respAt(p.b, t) ? ` · Resp.: ${respAt(p.a, t) || "—"} / ${respAt(p.b, t) || "—"}` : ""}`).join("\n") + restTxt(by[t], cat)).join("\n\n");
+}
+
+/* ============ EVENTS ============ */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === "result") return resultModal(id);
+  if (a === "addteam") return teamModal(null);
+  if (a === "editteam") return teamModal(id);
+  if (a === "money") return moneyModal();
+  if (a === "cat") {
+    if (el.tagName === "A") e.preventDefault();
+    S.cat = id || ""; ls("dtb-cat", S.cat); S.filtre = {grup:"", equip:"", pista:""};
+    if (el.dataset.go && S.tab !== el.dataset.go) { location.hash = el.dataset.go; return; }
+    return draw();
+  }
+  if (a === "addcat") {
+    const n = cats().length + 1, nid = "c" + uid();
+    return setConfig({categories:[...cats(), {id:nid, nom:"Categoria " + n, pistes:"Pista 1", espai:espais()[0] || "", horaInici:"09:00", numGrups:2, koMida:4}]});
+  }
+  if (a === "delcat") {
+    const ne = equipsCat(id).length, nm = matches(id).length;
+    return confirmBox("Eliminar categoria", `S'eliminarà «${catName(id)}»${ne || nm ? ` amb els seus ${ne} equips i ${nm} partits` : ""}.`, "Eliminar", () => {
+      matches(id).forEach(p => setPartit(p.id, null)); equipsCat(id).forEach(t => setEquip(t, null));
+      setConfig({categories:cats().filter(c => c.id !== id)});
+    });
+  }
+  if (a === "sorteig") {
+    const cat = curCat(), G = grups(cat);
+    return confirmBox("Sortejar grups", `Es repartiran els equips de ${catName(cat)} a l'atzar entre ${G.length} grup${G.length > 1 ? "s" : ""}. Els grups actuals d'aquest curs es perdran.`, "Sortejar", () => {
+      const ids = equipsCat(cat).sort(() => Math.random() - .5);
+      ids.forEach((tid, i) => setEquip(tid, {...S.equips[tid], cat, grup:G[i % G.length]})); render(); toast("Grups sortejats!");
+    });
+  }
+  if (a === "gencal") {
+    const cat = curCat(), ids = equipsCat(cat), noG = ids.filter(t => !grups(cat).includes(S.equips[t].grup)).length;
+    if (ids.length < 2) return toast(`Calen almenys 2 equips a ${catName(cat)}.`);
+    if (noG) return toast(`Hi ha ${noG} equip${noG > 1 ? "s" : ""} de ${catName(cat)} sense grup. Assigna'ls o fes el sorteig.`);
+    if (matches(cat).length) return confirmBox("Tornar a generar el calendari", `Se'n crearà un de nou per a ${catName(cat)} i s'esborraran els seus partits i resultats actuals (també les eliminatòries). Els altres cursos no es toquen.`, "Generar", () => generarCalendari(cat));
+    return generarCalendari(cat);
+  }
+  if (a === "genko") {
+    const cat = curCat(), pendents = matches(cat).filter(p => p.fase === "G" && !isDone(p)).length;
+    const msg = (pendents ? `Encara queden ${pendents} partits de grups de ${catName(cat)} per acabar. ` : "") + (matches(cat).some(p => p.fase !== "G") ? "Es substituirà el quadre actual." : "Es crearà el quadre amb la classificació actual.");
+    return confirmBox("Generar eliminatòries", msg, "Generar", () => generarEliminatories(cat));
+  }
+  if (a === "login") return login();
+  if (a === "logout") { firebase.auth().signOut(); return; }
+  if (a === "export") {
+    const blob = new Blob([JSON.stringify({config:S.config, equips:S.equips, partits:S.partits}, null, 2)], {type:"application/json"});
+    const u = URL.createObjectURL(blob), l = document.createElement("a");
+    l.href = u; l.download = "datchball-copia-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000); return toast("Còpia descarregada.");
+  }
+  if (a === "import") return $("#importFile").click();
+  if (a === "jump") { const t = document.getElementById(id); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if (a === "copycal") return copyText(calText());
+  if (a === "copynorm") return copyText(C().normativa);
+  if (a === "editnorm") { editingNorm = true; return draw(); }
+  if (a === "cancelnorm") { editingNorm = false; return draw(); }
+  if (a === "savenorm") { const v = $("#normTxt").value; editingNorm = false; $("#normTxt").blur(); setConfig({normativa:v}); return toast("Normativa desada."); }
+  if (a === "resetnorm") return confirmBox("Restaurar normativa", "Es substituirà el text actual per la normativa per defecte.", "Restaurar", () => { editingNorm = false; setConfig({normativa:DEFAULT_NORM}); });
+  if (a === "delresults") return confirmBox("Esborrar resultats", "Tots els partits tornaran a quedar pendents i s'esborraran les eliminatòries.", "Esborrar", () => { matches().forEach(p => p.fase === "G" ? setPartit(p.id, {...S.partits[p.id], va:null, vb:null, estat:"pendent"}) : setPartit(p.id, null)); render(); });
+  if (a === "delcal") return confirmBox("Esborrar calendari", "S'esborraran tots els partits i resultats.", "Esborrar", () => { matches().forEach(p => setPartit(p.id, null)); render(); });
+  if (a === "delall") return confirmBox("Esborrar-ho tot", "S'esborraran equips, partits, resultats i configuració.", "Esborrar-ho tot", () => { matches().forEach(p => setPartit(p.id, null)); Object.keys(S.equips).forEach(t => setEquip(t, null)); setConfig({...DEFAULT_CONFIG}); });
+
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.filter) { S.filtre[el.dataset.filter] = el.value; el.blur(); deferred = false; return draw(); }
+  if (el.dataset.cfg) {
+    const k = el.dataset.cfg, num = ["durada","canvi","pausaDurada","numGrups","koMida","jugadors","pG","pE","pP","recaptat","objectiu"].includes(k);
+    const v = el.type === "checkbox" ? el.checked : num ? (Number(el.value) || 0) : el.value;
+    setConfig({[k]:v});
+  }
+  if (el.id === "importFile" && el.files && el.files[0]) {
+    const f = el.files[0]; el.value = "";
+    f.text().then(txt => {
+      let d; try { d = JSON.parse(txt); } catch { return toast("Aquest fitxer no és una còpia vàlida."); }
+      if (!d || typeof d !== "object" || !d.config) return toast("Aquest fitxer no és una còpia vàlida.");
+      const ne = Object.keys(d.equips || {}).length, np = Object.keys(d.partits || {}).length;
+      confirmBox("Importar dades", `Se substituirà tot el que hi ha ara per la còpia: ${ne} equips i ${np} partits.`, "Importar", () => {
+        matches().forEach(p => setPartit(p.id, null)); Object.keys(S.equips).forEach(t => setEquip(t, null));
+        setConfig({...DEFAULT_CONFIG, ...d.config});
+        Object.entries(d.equips || {}).forEach(([id, t]) => setEquip(id, t));
+        Object.entries(d.partits || {}).forEach(([id, p]) => setPartit(id, p));
+        render(); toast("Dades importades.");
+      });
+    });
+    return;
+  }
+  if (el.dataset.resp) {
+    const id = el.dataset.resp, t = S.equips[id]; if (!t) return;
+    const resp = {...(t.resp || {})}, v = el.value.trim();
+    if (v) resp[el.dataset.h] = v; else delete resp[el.dataset.h];
+    setEquip(id, {...t, resp});
+  }
+  if (el.dataset.catcfg) {
+    const k = el.dataset.catcfg, v = ["numGrups","koMida"].includes(k) ? (Number(el.value) || 0) : el.value;
+    setCat(el.dataset.cat, {[k]: k === "nom" ? (v.trim() || "Categoria") : v});
+  }
+});
+
+/* ============ ROUTING ============ */
+function route() {
+  let h = (location.hash || "").replace("#", "") || ls("dtb-tab") || "inici";
+  if (["calendari","classificacio","eliminatories"].includes(h)) h = "competicio";
+  S.tab = TABS.some(([k]) => k === h) ? h : "inici";
+  if (S.tab === "config" && !canEdit()) S.tab = "inici";
+  if (S.cat === null) S.cat = ls("dtb-cat") || "";
+  ls("dtb-tab", S.tab); editingNorm = false; deferred = false;
+  draw(); window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+initBackend();
+</script>
+</body>
+</html>
