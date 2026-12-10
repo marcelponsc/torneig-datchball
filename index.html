@@ -308,6 +308,69 @@ section .section-head{scroll-margin-top:60px}
 .map .m-grt{font-family:var(--display);font-weight:700;font-size:17px;fill:var(--ink)}
 
 footer{padding:28px 0 44px;color:var(--muted);font-size:14px}
+/* impressió */
+#printArea{display:none}
+#printArea.measure{display:block;position:absolute;left:-30000px;top:0}
+.psheet{width:297mm;height:210mm;background:#fff;overflow:hidden;page-break-after:always;break-after:page;color:var(--ink);font-family:var(--body)}
+.psheet:last-child{page-break-after:auto;break-after:auto}
+.pin{padding:9mm 10mm 7mm;height:210mm;display:flex;flex-direction:column}
+.phd{flex:none;display:grid;grid-template-columns:1fr auto;background:var(--ink);color:#fff;border-radius:3px;overflow:hidden}
+.phd .l{padding:12px 18px;display:flex;align-items:center;gap:12px}
+.phd .l svg{width:24px;height:24px;flex:none}
+.phd h1{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;margin:0}
+.phd .sub{font-size:12px;color:#A9B4C8;margin-top:3px}
+.phd .r{display:flex;align-items:stretch}
+.phd .meta{padding:10px 16px;display:flex;flex-direction:column;justify-content:center;text-align:right;font-size:13px;color:#D2D9E5;line-height:1.35}
+.phd .meta b{color:#fff;font-weight:600}
+.phd .curs{background:var(--line);color:var(--ink);padding:6px 20px 4px;display:flex;align-items:center;font-family:var(--display);font-weight:800;font-size:46px;line-height:1;white-space:nowrap}
+.pg{flex:none;margin-top:8px;display:grid;grid-template-columns:62px repeat(var(--np),1fr) 150px;column-gap:8px;align-content:start}
+.pc{font-family:var(--display);font-weight:700;font-size:15px;padding:2px 2px 5px;border-bottom:2.5px solid var(--ink)}
+.ph-t{display:flex;flex-direction:column;justify-content:center;padding:4px 0;border-bottom:1px solid var(--rule)}
+.ph-t b{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.ph-t span{font-size:10.5px;color:var(--muted);margin-top:2px}
+.pm{border-bottom:1px solid var(--rule);padding:3px 0 2px;display:grid;grid-template-columns:1fr 28px;column-gap:8px;row-gap:1px;align-items:center;min-width:0}
+.pm.none{display:block}
+.pt{display:flex;align-items:center;gap:7px;min-width:0}
+.pt i{width:9px;height:9px;border-radius:2px;flex:none;background:#cfd6e0}
+.pt .n{font-family:var(--display);font-weight:700;font-size:16px;line-height:1.05;white-space:nowrap}
+.pt .w{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt.tbd .n{color:var(--muted);font-weight:600}
+.pt.tbd .n em{font-style:normal;font-family:var(--body);font-weight:500;font-size:12px}
+.bx{width:28px;height:19px;border:1.5px solid var(--ink);border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:15px}
+.bx.full{background:var(--ink);color:#fff}
+.ar{grid-column:1/-1;font-size:10.5px;color:var(--muted)}
+.ar b{color:var(--ink);font-weight:600}
+.ar .ph{font-family:var(--display);font-size:12px}
+.pr{border-bottom:1px solid var(--rule);padding:4px 0 3px 10px;display:flex;flex-direction:column;justify-content:center;gap:3px;background:var(--line-soft);background-clip:content-box;border-left:3px solid var(--line)}
+.pr .pt{flex-wrap:wrap;row-gap:0}
+.pr .pt .w{flex-basis:100%;padding-left:16px}
+.pr.none{background:none;border-left-color:transparent}
+.pk{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin-top:6px;padding-bottom:4px;border-bottom:2.5px solid var(--ink)}
+.pk b{font-family:var(--display);font-weight:800;font-size:17px}
+.pk span{font-size:11px;color:var(--muted)}
+.pf{flex:none;display:flex;gap:18px;margin-top:auto;padding-top:8px;align-items:flex-end}
+.pcls{flex:1;min-width:0}
+.pcls h2{font-family:var(--display);font-weight:800;font-size:16px;margin:0 0 3px}
+.pcl-wrap{display:flex;gap:14px}
+.pcl{flex:1;max-width:560px}
+.pcl h3{font-family:var(--display);font-size:13px;margin:0 0 2px;color:var(--muted)}
+.pcl table{width:100%;border-collapse:collapse;font-size:11px}
+.pcl th{font-weight:600;color:var(--muted);text-align:center;padding:2px 3px;border-bottom:2px solid var(--ink)}
+.pcl th:first-child{text-align:left}
+.pcl td{border-bottom:1px solid var(--rule);height:16px;padding:0 3px;font-variant-numeric:tabular-nums}
+.pcl td.e{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:13px;height:16px;white-space:nowrap}
+.pcl td.e i{width:8px;height:8px;border-radius:2px}
+.pcl td.c{border-left:1px solid var(--rule-2);width:34px;text-align:center}
+.pqr{width:74px;flex:none;text-align:center;font-size:9.5px;color:var(--muted);line-height:1.2}
+.pqr svg{width:74px;height:74px;display:block;margin-bottom:3px}
+.pco{flex:none;display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-top:6px;padding-top:4px;border-top:1px solid var(--rule)}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{background:#fff !important;padding:0 !important}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important;position:static !important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
@@ -851,7 +914,7 @@ function vCalendari(emb) {
     if (f.equip) list = list.filter(p => p.a === f.equip || p.b === f.equip);
   }
   if (f.pista !== "") list = list.filter(p => pLloc(p) === f.pista || catEspai(p.cat) === f.pista);
-  let h = `<div class="section-head" id="sec-cal"><h2>Calendari${all ? "" : " de " + esc(catName(cat))}</h2><div class="sp">${canEdit() && !all ? `<button class="btn pri" data-act="gencal">Generar calendari</button>` : ""}<button class="btn" data-act="copycal">Copiar calendari</button></div></div>` + (emb ? "" : catBar(true));
+  let h = `<div class="section-head" id="sec-cal"><h2>Calendari${all ? "" : " de " + esc(catName(cat))}</h2><div class="sp">${canEdit() && !all ? `<button class="btn pri" data-act="gencal">Generar calendari</button>` : ""}<button class="btn" data-act="printcal">Imprimir calendari</button><button class="btn" data-act="copycal">Copiar calendari</button></div></div>` + (emb ? "" : catBar(true));
   const cl = clashes();
   if (cl.length) h += `<div class="note">Hi ha categories que comparteixen pista a la mateixa hora (${esc(cl.join(", "))}). Canvia les pistes o l'hora d'inici a Configuració.</div>`;
   if (!matches(cat).length) return h + `<div class="card"><div class="empty"><b>Encara no hi ha calendari${all ? "" : " de " + esc(catName(cat))}</b>${canEdit() ? (all ? "Tria una categoria per generar-ne el calendari." : "Afegeix els equips d'aquest curs, assigna'ls un grup i prem «Generar calendari».") : "Els organitzadors encara l'han de publicar."}</div></div>`;
@@ -1105,6 +1168,136 @@ function vConfig() {
   </div>`;
 }
 
+/* ============ IMPRESSIÓ DEL CALENDARI ============ */
+const ORD = n => ({1:"1r",2:"2n",3:"3r",4:"4t"})[n] || n + "è";
+let qrLib = null;
+function loadQR() {
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  if (qrLib) return qrLib;
+  qrLib = new Promise(res => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+    sc.onload = () => res(window.qrcode || null); sc.onerror = () => res(null);
+    document.head.appendChild(sc); setTimeout(() => res(window.qrcode || null), 4000);
+  });
+  return qrLib;
+}
+function qrSvg(url) {
+  try { const q = window.qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({cellSize: 3, margin: 0, scalable: true}); }
+  catch { return ""; }
+}
+// Noms provisionals dels equips d'eliminatòries que encara no es coneixen
+function koLabel(cat, ronda, pos, side, size) {
+  const single = grups(cat).length === 1;
+  if (ronda === size) {
+    const order = seedOrder(size), seed = order[pos * 2 + (side === "a" ? 0 : 1)];
+    return single ? `${ORD(seed)} classificat` : `Classificat ${seed}`;
+  }
+  const prev = ronda * 2, k = pos * 2 + (side === "a" ? 1 : 2);
+  const nm = ({4:"semi", 8:"quarts", 16:"vuitens"})[prev] || "ronda";
+  return `Guanyador ${nm} ${k}`;
+}
+function koPlan(cat) {
+  // partits d'eliminatòries: els reals si ja s'han generat, si no, els previstos
+  const size = koMida(cat); if (!size) return [];
+  const real = matches(cat).filter(p => p.fase !== "G");
+  if (real.length) return real.map(p => ({...p, real:true}));
+  const P = pistes(cat).length || 1, out = [];
+  let slot = Math.max(-1, ...matches(cat).filter(p => p.fase === "G").map(p => p.slot)) + 1;
+  for (let n = size; n >= 2; n /= 2) {
+    const rm = [];
+    for (let k = 0; k < n / 2; k++) rm.push({cat, fase:"KO", ronda:n, pos:k, a:null, b:null});
+    if (n === 2 && C().tercerLloc && size >= 4) rm.unshift({cat, fase:"3R", ronda:2, pos:0, a:null, b:null});
+    rm.forEach((m, k) => { m.slot = slot + Math.floor(k / P); m.pista = k % P; });
+    slot += Math.ceil(rm.length / P); out.push(...rm);
+  }
+  return out;
+}
+function printSheet(cat, url, qr) {
+  const c = C(), cc = catObj(cat), P = pistes(cat), size = koMida(cat);
+  const tm = slotMin, gms = matches(cat).filter(p => p.fase === "G"), ko = koPlan(cat);
+  const team = (id, min, label) => id
+    ? `<div class="pt"><i style="background:${esc(teamColor(id))}"></i><span class="n">${esc(teamName(id))}</span>${respAt(id, min) ? `<span class="w">amb ${esc(respAt(id, min))}</span>` : ""}</div>`
+    : `<div class="pt tbd"><i></i><span class="n"><em>${esc(label || "Per determinar")}</em></span></div>`;
+  const box = (p, s) => `<div class="bx${isDone(p) ? " full" : ""}">${isDone(p) ? (p["v" + s] ?? 0) : ""}</div>`;
+  const cell = (p, min) => {
+    if (!p) return `<div class="pm none"></div>`;
+    const la = p.fase === "3R" ? `Perdedor semi ${p.a ? "" : 1}` : p.fase === "KO" ? koLabel(cat, p.ronda, p.pos, "a", size) : "";
+    const lb = p.fase === "3R" ? `Perdedor semi ${p.b ? "" : 2}` : p.fase === "KO" ? koLabel(cat, p.ronda, p.pos, "b", size) : "";
+    const what = p.fase === "3R" ? "3r i 4t lloc" : p.fase === "KO" ? roundName(p.ronda) : "";
+    return `<div class="pm">${team(p.a, min, la)}${box(p, "a")}${team(p.b, min, lb)}${box(p, "b")}<div class="ar">${what ? `<b class="ph">${what}</b> ` : ""}Àrbitre: ${p.arbitre ? `<b>${esc(p.arbitre)}</b>` : "______________"}</div></div>`;
+  };
+  const row = (sl, list, isKO) => {
+    const min = tm(sl, cat), ms = list.filter(p => p.slot === sl);
+    const label = isKO ? (ms.some(p => p.fase === "KO" && p.ronda === 2) ? "Final" : roundName(ms[0].ronda)) : `Torn ${sl + 1}`;
+    let h = `<div class="ph-t"><b>${fmtMin(min)}</b><span>${esc(label)}</span></div>`;
+    P.forEach((_, i) => { h += cell(ms.find(p => p.pista === i), min); });
+    const r = isKO ? [] : restsAt(cat, sl);
+    h += r.length ? `<div class="pr">${r.map(id => team(id, min)).join("")}</div>` : `<div class="pr none"></div>`;
+    return h;
+  };
+  const gslots = [...new Set(gms.map(p => p.slot))].sort((a, b) => a - b);
+  const kslots = [...new Set(ko.map(p => p.slot))].sort((a, b) => a - b);
+  let grid = `<div class="pc">Hora</div>${P.map(n => `<div class="pc">${esc(n)}</div>`).join("")}<div class="pc">Descansa</div>`;
+  gslots.forEach(sl => grid += row(sl, gms, false));
+  if (kslots.length) {
+    grid += `<div class="pk"><b>${esc(roundName(size))}${size > 2 ? " i final" : ""}</b><span>${ko.some(p => p.real) ? "" : "Els equips surten de la classificació de la fase de grups"}</span></div>`;
+    kslots.forEach(sl => grid += row(sl, ko, true));
+  }
+  // classificació: amb dades si ja s'ha jugat, buida per omplir si no
+  const tables = grups(cat).map(g => {
+    const rows = standings(cat, g), played = rows.some(r => r.pj);
+    const list = played ? rows : [...rows].sort((a, b) => teamName(a.id).localeCompare(teamName(b.id)));
+    return `<div class="pcl">${grups(cat).length > 1 ? `<h3>Grup ${g}</h3>` : ""}<table><thead><tr><th>Equip</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>Dif</th><th>Punts</th></tr></thead><tbody>${list.map(r =>
+      `<tr><td class="e"><i style="background:${esc(teamColor(r.id))}"></i>${esc(teamName(r.id))}</td>${played ? [r.pj, r.pg, r.pe, r.pp, (r.dif > 0 ? "+" : "") + r.dif, r.pts].map(v => `<td class="c">${v}</td>`).join("") : '<td class="c"></td>'.repeat(6)}</tr>`).join("")}</tbody></table></div>`;
+  }).join("");
+  const now = new Date();
+  const dateTxt = c.data ? fmtDate(c.data).replace(/^\S+,?\s*/, "").replace(/\s+del?\s+\d{4}$/, "") : "";
+  const dayTxt = c.data ? fmtDate(c.data).split(/[ ,]/)[0] : "";
+  const pistesTxt = P.length > 1 ? `pistes ${P.slice(0, -1).map(x => x.replace(/^pista\s*/i, "")).join(", ")} i ${P[P.length - 1].replace(/^pista\s*/i, "")}` : P[0];
+  return `<section class="psheet" style="--np:${P.length}"><div class="pin">
+    <header class="phd"><div class="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-8.5-11.3A4.7 4.7 0 0 1 12 6.9a4.7 4.7 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z" fill="#D7192A"/></svg><div><h1>${esc(c.nom)}</h1><div class="sub">${esc(c.subtitol || "")}</div></div></div>
+      <div class="r"><div class="meta">${c.data ? `<b>${esc((dayTxt.charAt(0).toUpperCase() + dayTxt.slice(1)) + " " + dateTxt)}</b>` : ""}${esc([catEspai(cat), pistesTxt].filter(Boolean).join(", "))}<br>Partits de ${esc(c.durada)} minuts</div><div class="curs">${esc(cc.nom)}</div></div></header>
+    <div class="pg">${grid}</div>
+    <div class="pf"><div class="pcls"><h2>Classificació</h2><div class="pcl-wrap">${tables}</div></div>
+      ${qr ? `<div class="pqr">${qr}<span>Resultats en directe</span></div>` : ""}</div>
+    <div class="pco"><span>Tot el que es recapti va a La Marató.</span><span>Imprès el ${now.toLocaleDateString("ca-ES", {day:"numeric", month:"long"})} a les ${fmtMin(now.getHours() * 60 + now.getMinutes())}</span></div>
+  </div></section>`;
+}
+async function printCalendar(catIds) {
+  const ids = catIds.filter(id => matches(id).length);
+  if (!ids.length) return toast("Encara no hi ha cap calendari generat per imprimir.");
+  toast("Preparant el calendari…");
+  const url = location.origin + location.pathname;
+  let qr = "";
+  if (/^https?:/.test(url)) { const lib = await loadQR(); if (lib) qr = qrSvg(url); }
+  let area = $("#printArea");
+  if (!area) { area = document.createElement("div"); area.id = "printArea"; document.body.appendChild(area); }
+  area.innerHTML = ids.map(id => printSheet(id, url, qr)).join("");
+  // si un curs té molts torns, s'encongeix perquè càpiga en un full
+  area.classList.add("measure");
+  area.querySelectorAll(".psheet").forEach(sh => {
+    const inner = sh.querySelector(".pin"); inner.style.zoom = 1;
+    const over = inner.scrollHeight / sh.clientHeight;
+    if (over > 1) inner.style.zoom = (1 / over).toFixed(3);
+  });
+  area.classList.remove("measure");
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  setTimeout(() => { try { window.print(); } catch { toast("Aquest navegador no deixa imprimir des d'aquí."); } }, 150);
+}
+function printModal() {
+  const cur = S.cat ? curCat() : "";
+  modal(`<h2>Imprimir calendari</h2>
+    <p class="small muted" style="margin-top:-6px">Un full A4 apaïsat per curs, amb caselles per escriure els resultats a mà. Els partits que ja tenen resultat surten omplerts.</p>
+    <div class="grid" style="gap:8px">
+      ${cur ? `<button class="btn pri" data-pr="${esc(cur)}" style="justify-content:center">Només ${esc(catName(cur))}</button>` : ""}
+      <button class="btn ${cur ? "" : "pri"}" data-pr="*" style="justify-content:center">Tots els cursos (${cats().filter(c => matches(c.id).length).length} fulls)</button>
+    </div>
+    <div class="acts"><button class="btn ghost" data-m="no">Cancel·lar</button></div>`, m => {
+    m.querySelector('[data-m="no"]').onclick = closeModal;
+    m.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { closeModal(); printCalendar(b.dataset.pr === "*" ? cats().map(c => c.id) : [b.dataset.pr]); });
+  });
+}
 /* ============ MODALS ============ */
 function modal(html, onMount) {
   closeModal();
@@ -1280,6 +1473,7 @@ document.addEventListener("click", e => {
   }
   if (a === "import") return $("#importFile").click();
   if (a === "jump") { const t = document.getElementById(id); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if (a === "printcal") return printModal();
   if (a === "copycal") return copyText(calText());
   if (a === "copynorm") return copyText(C().normativa);
   if (a === "editnorm") { editingNorm = true; return draw(); }
