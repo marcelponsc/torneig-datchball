@@ -218,6 +218,7 @@ main{padding:28px 0 64px}
 .group-box h3{font-size:22px;font-weight:800;margin-bottom:6px;display:flex;align-items:baseline;gap:10px}
 .group-box .grid{gap:0 !important}
 .resp-tbl td{padding:6px 5px}
+.resp-tbl th{text-align:left;padding-left:6px}
 .resp-in{width:100%;min-width:110px;border:1px solid var(--rule);border-radius:4px;padding:7px 9px;background:var(--surface);font-size:15px}
 .resp-in:focus{outline:none;border-color:var(--court);box-shadow:0 0 0 3px var(--court-soft)}
 
@@ -400,6 +401,7 @@ const DEFAULT_CONFIG = {
   data: "", lloc: "", espais: "Inpacsa, Pavelló",
   durada: 8, canvi: 2, pausaInici: "", pausaDurada: 0,
   tercerLloc: true, jugadors: 6,
+  franges: "11:50-12:50, 12:50-13:50, 13:50-14:45",
   categories: [
     {id:"c1", nom:"1r ESO", pistes:"Pista 1", espai:"Inpacsa", horaInici:"09:00", numGrups:2, koMida:4},
     {id:"c2", nom:"2n ESO", pistes:"Pista 2", espai:"Inpacsa", horaInici:"09:00", numGrups:2, koMida:4},
@@ -751,7 +753,15 @@ function catHours(cat) {
   const end = ms.length ? Math.ceil(Math.max(...ms.map(p => slotMin(p.slot, p.cat) + slotLen())) / 60) : start + 3;
   const out = []; for (let h = start; h < Math.max(end, start + 1); h++) out.push(h); return out;
 }
-const respAt = (id, min) => (id && S.equips[id]?.resp?.[Math.floor(min / 60)]) || "";
+// Franges del professorat responsable, p. ex. "11:50-12:50, 12:50-13:50"
+function franges() {
+  return String(C().franges || DEFAULT_CONFIG.franges).split(",").map(x => x.trim()).map(x => {
+    const m = x.match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+    return m ? {ini: fmtMin(toMin(m[1])), fi: fmtMin(toMin(m[2]))} : null;
+  }).filter(f => f && toMin(f.fi) > toMin(f.ini));
+}
+const frangaAt = min => franges().find(f => min >= toMin(f.ini) && min < toMin(f.fi));
+const respAt = (id, min) => { if (!id) return ""; const f = frangaAt(min); return (f && S.equips[id]?.resp?.[f.ini]) || ""; };
 const respTag = (id, min) => { const r = respAt(id, min); return r ? `<small class="resp" title="Professor/a responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>${esc(r)}</small>` : ""; };
 function catBar(withAll) {
   const cur = withAll && S.cat === "" ? "" : curCat();
@@ -1007,13 +1017,13 @@ function vEquips() {
       return `<div class="team-card">${dot(id)}<div style="min-width:0"><div class="nm">${esc(t.nom)}${t.curs ? ` <span class="muted small" style="font-weight:500">· ${esc(t.curs)}</span>` : ""}</div>${t.jugadors ? `<div class="pl">${esc(t.jugadors)}</div>` : ""}</div>${canEdit() ? `<div class="act"><button class="btn ghost sm" data-act="editteam" data-id="${id}">Editar</button></div>` : ""}</div>`;
     }).join("") || `<div class="muted small">Cap equip</div>`}</div></div>`;
   }).join("") + `</div>`;
-  const hrs = catHours(cat), sorted = [...ids].sort((a, b) => S.equips[a].nom.localeCompare(S.equips[b].nom));
+  const hrs = franges(), sorted = [...ids].sort((a, b) => S.equips[a].nom.localeCompare(S.equips[b].nom));
   h += `<div class="card" style="margin-top:16px"><h2>Professorat responsable per hores</h2>
     <p class="small muted" style="margin:-6px 0 12px">Qui acompanya cada grup classe a cada hora. Surt al calendari al costat de cada equip.${canEdit() ? " Escriu el nom i es desa sol." : ""}</p>
-    <div class="tbl-wrap"><table class="tbl resp-tbl"><thead><tr><th style="text-align:left">Equip</th>${hrs.map(x => `<th>${x}h – ${x + 1}h</th>`).join("")}</tr></thead><tbody>
-    ${sorted.map(id => `<tr><td class="tm"><div>${dot(id)}${esc(teamName(id))}</div></td>${hrs.map(x => {
-      const v = S.equips[id].resp?.[x] || "";
-      return `<td>${canEdit() ? `<input class="resp-in" data-resp="${id}" data-h="${x}" value="${esc(v)}" placeholder="—">` : esc(v) || '<span class="muted">—</span>'}</td>`;
+    <div class="tbl-wrap"><table class="tbl resp-tbl"><thead><tr><th style="text-align:left">Equip</th>${hrs.map(f => `<th>${f.ini} – ${f.fi}</th>`).join("")}</tr></thead><tbody>
+    ${sorted.map(id => `<tr><td class="tm"><div>${dot(id)}${esc(teamName(id))}</div></td>${hrs.map(f => {
+      const v = S.equips[id].resp?.[f.ini] || "";
+      return `<td>${canEdit() ? `<input class="resp-in" data-resp="${id}" data-h="${f.ini}" value="${esc(v)}" placeholder="—" aria-label="Responsable de ${esc(teamName(id))} de ${f.ini} a ${f.fi}">` : esc(v) || '<span class="muted">—</span>'}</td>`;
     }).join("")}</tr>`).join("")}
     </tbody></table></div></div>`;
   return h;
@@ -1070,6 +1080,7 @@ function vConfig() {
     <div class="card"><h2>Partits</h2>
       <div class="frow">${inp("durada", "Durada del partit (min)", "number", 'min="1" max="60"')}${inp("canvi", "Canvi entre partits (min)", "number", 'min="0" max="30"')}</div>
       <div class="frow">${inp("pausaInici", "Inici de l'esbarjo (opcional)", "time")}${inp("pausaDurada", "Durada esbarjo (min)", "number", 'min="0" max="120"')}</div>
+      <div class="f"><label for="c_franges">Franges del professorat responsable</label><input id="c_franges" data-cfg="franges" value="${esc(c.franges || DEFAULT_CONFIG.franges)}"><span class="hint">Separades per comes, per exemple 11:50-12:50, 12:50-13:50. Són les columnes de la graella de la pestanya Equips.</span></div>
       <label class="chk"><input type="checkbox" data-cfg="tercerLloc" ${c.tercerLloc ? "checked" : ""}> Partit pel 3r i 4t lloc a les eliminatòries</label>
       <div class="frow">${inp("jugadors", "Jugadors a pista", "number", 'min="1" max="15"')}${inp("pG", "Punts victòria", "number")}${inp("pE", "Punts empat", "number")}${inp("pP", "Punts derrota", "number")}</div>
       <p class="small muted" style="margin:0">Les hores dels calendaris es recalculen soles si canvies aquests valors. Si hi ha més grups que places a les eliminatòries, passen primer els primers de grup i després els millors segons.</p>
