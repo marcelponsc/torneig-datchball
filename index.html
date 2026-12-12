@@ -1417,9 +1417,9 @@ function buildTeams(catIds, withRules) {
   if (!ids.some(id => matches(teamCat(S.equips[id])).length)) { toast("Primer cal generar el calendari."); return null; }
   const area = areaEl(), qr = currentQR();
   let html = "";
-  // cada full només porta equips d'un mateix curs
+  // els equips van seguits (per cursos i en ordre alfabètic) per aprofitar tots els forats del full
   const byCat = {}; ids.forEach(id => (byCat[teamCat(S.equips[id])] ||= []).push(id));
-  Object.values(byCat).forEach(list => {
+  [ids].forEach(list => {
     for (let i = 0; i < list.length; i += 4) {
       const four = list.slice(i, i + 4).map(id => teamCard(id, qr));
       while (four.length < 4) four.push(`<div class="tc empty"></div>`);
