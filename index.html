@@ -311,6 +311,7 @@ footer{padding:28px 0 44px;color:var(--muted);font-size:14px}
 /* impressió */
 #printArea{display:none}
 #printArea.measure{display:block;position:absolute;left:-30000px;top:0}
+#printArea.capture{display:block;position:absolute;left:0;top:0;z-index:-1}
 .psheet{width:297mm;height:210mm;background:#fff;overflow:hidden;page-break-after:always;break-after:page;color:var(--ink);font-family:var(--body)}
 .psheet:last-child{page-break-after:auto;break-after:auto}
 .pin{padding:9mm 10mm 7mm;height:210mm;display:flex;flex-direction:column}
@@ -939,7 +940,7 @@ function vCalendari(emb) {
     if (f.equip) list = list.filter(p => p.a === f.equip || p.b === f.equip);
   }
   if (f.pista !== "") list = list.filter(p => pLloc(p) === f.pista || catEspai(p.cat) === f.pista);
-  let h = `<div class="section-head" id="sec-cal"><h2>Calendari${all ? "" : " de " + esc(catName(cat))}</h2><div class="sp">${canEdit() && !all ? `<button class="btn pri" data-act="gencal">Generar calendari</button>` : ""}<button class="btn" data-act="printcal">Imprimir</button><button class="btn" data-act="copycal">Copiar calendari</button></div></div>` + (emb ? "" : catBar(true));
+  let h = `<div class="section-head" id="sec-cal"><h2>Calendari${all ? "" : " de " + esc(catName(cat))}</h2><div class="sp">${canEdit() && !all ? `<button class="btn pri" data-act="gencal">Generar calendari</button>` : ""}<button class="btn" data-act="printcal">PDF per imprimir</button><button class="btn" data-act="copycal">Copiar calendari</button></div></div>` + (emb ? "" : catBar(true));
   const cl = clashes();
   if (cl.length) h += `<div class="note">Hi ha categories que comparteixen pista a la mateixa hora (${esc(cl.join(", "))}). Canvia les pistes o l'hora d'inici a Configuració.</div>`;
   if (!matches(cat).length) return h + `<div class="card"><div class="empty"><b>Encara no hi ha calendari${all ? "" : " de " + esc(catName(cat))}</b>${canEdit() ? (all ? "Tria una categoria per generar-ne el calendari." : "Afegeix els equips d'aquest curs, assigna'ls un grup i prem «Generar calendari».") : "Els organitzadors encara l'han de publicar."}</div></div>`;
@@ -1289,23 +1290,31 @@ function printSheet(cat, url, qr) {
     <div class="pco"><span>Tot el que es recapti va a La Marató.</span><span>Imprès el ${now.toLocaleDateString("ca-ES", {day:"numeric", month:"long"})} a les ${fmtMin(now.getHours() * 60 + now.getMinutes())}</span></div>
   </div></section>`;
 }
-function printCalendar(catIds) {
-  const ids = catIds.filter(id => matches(id).length);
-  if (!ids.length) return toast("Encara no hi ha cap calendari generat per imprimir.");
-  const url = location.origin + location.pathname, qr = currentQR();
+function areaEl() {
   let area = $("#printArea");
   if (!area) { area = document.createElement("div"); area.id = "printArea"; document.body.appendChild(area); }
+  return area;
+}
+// Encongeix el contingut d'un full si no hi cap (amb transform, perquè també surti bé al PDF)
+function fitInto(inner, avail) {
+  inner.style.transform = ""; inner.style.width = ""; inner.style.height = "";
+  const over = inner.scrollHeight / avail;
+  if (over > 1.002) {
+    const k = 1 / over;
+    inner.style.transformOrigin = "top left"; inner.style.transform = `scale(${k})`;
+    inner.style.width = (100 / k) + "%"; inner.style.height = (avail / k) + "px";
+  }
+}
+const slug = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+function buildCalendar(catIds) {
+  const ids = catIds.filter(id => matches(id).length);
+  if (!ids.length) { toast("Encara no hi ha cap calendari generat."); return null; }
+  const area = areaEl(), url = location.origin + location.pathname, qr = currentQR();
   area.innerHTML = ids.map(id => printSheet(id, url, qr)).join("");
-  // si un curs té molts torns, s'encongeix perquè càpiga en un full
   area.classList.add("measure");
-  area.querySelectorAll(".psheet").forEach(sh => {
-    const inner = sh.querySelector(".pin"); inner.style.zoom = 1;
-    const over = inner.scrollHeight / sh.clientHeight;
-    if (over > 1) inner.style.zoom = (1 / over).toFixed(3);
-  });
+  area.querySelectorAll(".psheet").forEach(sh => fitInto(sh.querySelector(".pin"), sh.clientHeight));
   area.classList.remove("measure");
-  setPageSize("landscape");
-  doPrint();
+  return {orient:"landscape", name:`calendari-${ids.length === 1 ? slug(catName(ids[0])) : "tots-els-cursos"}.pdf`};
 }
 function printModal() {
   loadQR();
@@ -1319,31 +1328,23 @@ function printModal() {
       ? "Un full A4 apaïsat per curs, amb caselles per escriure els resultats a mà. Els partits que ja tenen resultat surten omplerts."
       : `Un horari per equip amb les seves hores, pistes, rivals i professorat responsable. Quatre per full A4 vertical, per retallar: ${n} equips, ${Math.ceil(n / 4)} ${Math.ceil(n / 4) === 1 ? "full" : "fulls"}.`;
   };
-  modal(`<h2>Imprimir</h2>
+  loadPdfLibs();
+  modal(`<h2>PDF per imprimir</h2>
     <div class="f"><label>Què vols imprimir?</label><div class="seg"><button data-k="cal">Calendari del curs</button><button data-k="eq">Horaris per equip</button></div></div>
     <div class="f"><label>De quins cursos?</label><div class="seg">${cur ? `<button data-s="${esc(cur)}">Només ${esc(catName(cur))}</button>` : ""}<button data-s="*">Tots els cursos</button></div></div>
     <p class="small muted" id="prInfo" style="margin:0"></p>
-    <div class="acts"><button class="btn ghost" data-m="no">Cancel·lar</button><button class="btn pri" data-m="ok">Imprimir</button></div>`, m => {
+    <div class="acts"><button class="btn ghost" data-m="no">Cancel·lar</button><button class="btn pri" data-m="ok">Generar el PDF</button></div>`, m => {
     m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; render2(m); });
     m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { scope = b.dataset.s; render2(m); });
     render2(m);
     m.querySelector('[data-m="no"]').onclick = closeModal;
     m.querySelector('[data-m="ok"]').onclick = () => {
       closeModal(); const ids = scope === "*" ? cats().map(c => c.id) : [scope];
-      kind === "cal" ? printCalendar(ids) : printTeams(ids);
+      makePdf(kind, ids);
     };
   });
 }
 /* ---- horaris per equip (4 per full A4 vertical, per retallar) ---- */
-const isStandaloneIOS = () => window.navigator.standalone === true;
-function doPrint() {
-  if (isStandaloneIOS()) {
-    modal(`<h2>Obre-ho al Safari per imprimir</h2><p>Quan l'app s'obre des de la pantalla d'inici de l'iPad, el sistema no deixa imprimir. Obre l'enllaç al <b>Safari</b> i torna-ho a provar.</p><div class="acts"><button class="btn pri" data-m="no">D'acord</button></div>`, m => m.querySelector('[data-m="no"]').onclick = closeModal);
-    return;
-  }
-  try { window.print(); }
-  catch { toast("No s'ha pogut obrir la impressió. Prova-ho amb el botó Compartir del navegador i Imprimeix."); }
-}
 const currentQR = () => (/^https?:/.test(location.protocol) && window.qrcode) ? qrSvg(location.origin + location.pathname) : "";
 function setPageSize(orient) {
   let st = document.getElementById("pageSize");
@@ -1378,30 +1379,81 @@ function teamCard(id, qr) {
     <div class="tcf"><p>Porteu aquest full a tots els partits i presenteu-vos a la pista 5 minuts abans.</p>${qr ? `<div class="tq">${qr}</div>` : ""}</div>
   </div></div>`;
 }
-function printTeams(catIds) {
+function buildTeams(catIds) {
   const ids = [];
   catIds.forEach(cat => equipsCat(cat).sort((a, b) => teamName(a).localeCompare(teamName(b))).forEach(id => ids.push(id)));
-  if (!ids.length) return toast("No hi ha equips per imprimir.");
-  if (!ids.some(id => matches(teamCat(S.equips[id])).length)) return toast("Primer cal generar el calendari.");
-  const qr = currentQR();
-  let area = $("#printArea");
-  if (!area) { area = document.createElement("div"); area.id = "printArea"; document.body.appendChild(area); }
+  if (!ids.length) { toast("No hi ha equips."); return null; }
+  if (!ids.some(id => matches(teamCat(S.equips[id])).length)) { toast("Primer cal generar el calendari."); return null; }
+  const area = areaEl(), qr = currentQR();
   let html = "";
-  for (let i = 0; i < ids.length; i += 4) {
-    const four = ids.slice(i, i + 4).map(id => teamCard(id, qr));
-    while (four.length < 4) four.push(`<div class="tc empty"></div>`);
-    html += `<section class="tsheet">${four.join("")}<span class="cut v"></span><span class="cut h"></span></section>`;
-  }
+  // cada full només porta equips d'un mateix curs
+  const byCat = {}; ids.forEach(id => (byCat[teamCat(S.equips[id])] ||= []).push(id));
+  Object.values(byCat).forEach(list => {
+    for (let i = 0; i < list.length; i += 4) {
+      const four = list.slice(i, i + 4).map(id => teamCard(id, qr));
+      while (four.length < 4) four.push(`<div class="tc empty"></div>`);
+      html += `<section class="tsheet">${four.join("")}<span class="cut v"></span><span class="cut h"></span></section>`;
+    }
+  });
   area.innerHTML = html;
   area.classList.add("measure");
-  area.querySelectorAll(".tc:not(.empty)").forEach(card => {
-    const inner = card.querySelector(".tci"); inner.style.zoom = 1;
-    const over = inner.scrollHeight / card.clientHeight;
-    if (over > 1) inner.style.zoom = (1 / over).toFixed(3);
+  area.querySelectorAll(".tc:not(.empty) .tci").forEach(inner => {
+    const cs = getComputedStyle(inner.parentElement);
+    fitInto(inner, inner.parentElement.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
   });
   area.classList.remove("measure");
-  setPageSize("portrait");
-  doPrint();
+  const cs = Object.keys(byCat);
+  return {orient:"portrait", name:`horaris-equips-${cs.length === 1 ? slug(catName(cs[0])) : "tots-els-cursos"}.pdf`};
+}
+
+/* ---- generar el PDF ---- */
+const PDF_LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
+let pdfLibsP = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+}
+function loadPdfLibs() {
+  if (window.html2canvas && window.jspdf) return Promise.resolve(true);
+  if (!pdfLibsP) pdfLibsP = Promise.all(PDF_LIBS.map(loadScript)).then(() => !!(window.html2canvas && window.jspdf)).catch(() => { pdfLibsP = null; return false; });
+  return pdfLibsP;
+}
+let lastPdfUrl = null;
+const msgModal = (title, txt) => modal(`<h2>${title}</h2><p>${txt}</p><div class="acts"><button class="btn pri" data-m="no">D'acord</button></div>`, m => m.querySelector('[data-m="no"]').onclick = closeModal);
+async function makePdf(kind, catIds) {
+  modal(`<h2>Generant el PDF</h2><p id="pdfSt" class="muted" style="margin:0">Preparant els fulls…</p>`, () => {});
+  const st = t => { const e = $("#pdfSt"); if (e) e.textContent = t; };
+  const ok = await loadPdfLibs();
+  if (!ok) return msgModal("No s'ha pogut fer el PDF", "No s'han pogut carregar les eines per crear el PDF. Comprova que tinguis connexió a internet i torna-ho a provar.");
+  if (!window.qrcode) await loadQR();
+  try { if (document.fonts) await document.fonts.ready; } catch {}
+  const info = kind === "cal" ? buildCalendar(catIds) : buildTeams(catIds);
+  if (!info) return closeModal();
+  const area = $("#printArea"), sheets = [...area.querySelectorAll(".psheet,.tsheet")];
+  const W = info.orient === "landscape" ? 297 : 210, H = info.orient === "landscape" ? 210 : 297;
+  area.classList.add("capture");
+  try {
+    const doc = new window.jspdf.jsPDF({orientation:info.orient, unit:"mm", format:"a4", compress:true});
+    for (let i = 0; i < sheets.length; i++) {
+      st(`Creant el full ${i + 1} de ${sheets.length}…`);
+      const cv = await window.html2canvas(sheets[i], {scale:2, backgroundColor:"#ffffff", logging:false, useCORS:true, scrollX:0, scrollY:-window.scrollY});
+      if (i) doc.addPage("a4", info.orient);
+      doc.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, W, H, undefined, "FAST");
+    }
+    const blob = doc.output("blob");
+    if (lastPdfUrl) URL.revokeObjectURL(lastPdfUrl);
+    lastPdfUrl = URL.createObjectURL(blob);
+    modal(`<h2>El PDF està a punt</h2>
+      <p style="margin-top:0">${sheets.length} ${sheets.length === 1 ? "full" : "fulls"} A4 ${info.orient === "landscape" ? "apaïsats" : "verticals"}.</p>
+      <p class="small muted">A l'iPad, quan s'obri el PDF, prem el botó Compartir i després <b>Imprimeix</b>. També el pots desar a Fitxers o enviar-lo per correu.</p>
+      <div class="acts"><button class="btn ghost" data-m="no">Tancar</button><a class="btn pri" id="pdfLink" href="${lastPdfUrl}" download="${esc(info.name)}" target="_blank" rel="noopener">Obrir el PDF</a></div>`, m => {
+      m.querySelector('[data-m="no"]').onclick = closeModal;
+    });
+  } catch (e) {
+    console.error(e);
+    msgModal("No s'ha pogut fer el PDF", "Hi ha hagut un error en crear els fulls. Torna-ho a provar; si continua, prova-ho des d'un ordinador.");
+  } finally {
+    area.classList.remove("capture");
+  }
 }
 /* ============ MODALS ============ */
 function modal(html, onMount) {
