@@ -1289,13 +1289,10 @@ function printSheet(cat, url, qr) {
     <div class="pco"><span>Tot el que es recapti va a La Marató.</span><span>Imprès el ${now.toLocaleDateString("ca-ES", {day:"numeric", month:"long"})} a les ${fmtMin(now.getHours() * 60 + now.getMinutes())}</span></div>
   </div></section>`;
 }
-async function printCalendar(catIds) {
+function printCalendar(catIds) {
   const ids = catIds.filter(id => matches(id).length);
   if (!ids.length) return toast("Encara no hi ha cap calendari generat per imprimir.");
-  toast("Preparant el calendari…");
-  const url = location.origin + location.pathname;
-  let qr = "";
-  if (/^https?:/.test(url)) { const lib = await loadQR(); if (lib) qr = qrSvg(url); }
+  const url = location.origin + location.pathname, qr = currentQR();
   let area = $("#printArea");
   if (!area) { area = document.createElement("div"); area.id = "printArea"; document.body.appendChild(area); }
   area.innerHTML = ids.map(id => printSheet(id, url, qr)).join("");
@@ -1308,10 +1305,10 @@ async function printCalendar(catIds) {
   });
   area.classList.remove("measure");
   setPageSize("landscape");
-  document.querySelectorAll(".toast").forEach(t => t.remove());
-  setTimeout(() => { try { window.print(); } catch { toast("Aquest navegador no deixa imprimir des d'aquí."); } }, 150);
+  doPrint();
 }
 function printModal() {
+  loadQR();
   const cur = S.cat ? curCat() : "", nCal = cats().filter(c => matches(c.id).length).length;
   let kind = "cal", scope = cur || "*";
   const render2 = m => {
@@ -1338,6 +1335,16 @@ function printModal() {
   });
 }
 /* ---- horaris per equip (4 per full A4 vertical, per retallar) ---- */
+const isStandaloneIOS = () => window.navigator.standalone === true;
+function doPrint() {
+  if (isStandaloneIOS()) {
+    modal(`<h2>Obre-ho al Safari per imprimir</h2><p>Quan l'app s'obre des de la pantalla d'inici de l'iPad, el sistema no deixa imprimir. Obre l'enllaç al <b>Safari</b> i torna-ho a provar.</p><div class="acts"><button class="btn pri" data-m="no">D'acord</button></div>`, m => m.querySelector('[data-m="no"]').onclick = closeModal);
+    return;
+  }
+  try { window.print(); }
+  catch { toast("No s'ha pogut obrir la impressió. Prova-ho amb el botó Compartir del navegador i Imprimeix."); }
+}
+const currentQR = () => (/^https?:/.test(location.protocol) && window.qrcode) ? qrSvg(location.origin + location.pathname) : "";
 function setPageSize(orient) {
   let st = document.getElementById("pageSize");
   if (!st) { st = document.createElement("style"); st.id = "pageSize"; document.head.appendChild(st); }
@@ -1371,15 +1378,12 @@ function teamCard(id, qr) {
     <div class="tcf"><p>Porteu aquest full a tots els partits i presenteu-vos a la pista 5 minuts abans.</p>${qr ? `<div class="tq">${qr}</div>` : ""}</div>
   </div></div>`;
 }
-async function printTeams(catIds) {
+function printTeams(catIds) {
   const ids = [];
   catIds.forEach(cat => equipsCat(cat).sort((a, b) => teamName(a).localeCompare(teamName(b))).forEach(id => ids.push(id)));
   if (!ids.length) return toast("No hi ha equips per imprimir.");
   if (!ids.some(id => matches(teamCat(S.equips[id])).length)) return toast("Primer cal generar el calendari.");
-  toast("Preparant els horaris…");
-  const url = location.origin + location.pathname;
-  let qr = "";
-  if (/^https?:/.test(url)) { const lib = await loadQR(); if (lib) qr = qrSvg(url); }
+  const qr = currentQR();
   let area = $("#printArea");
   if (!area) { area = document.createElement("div"); area.id = "printArea"; document.body.appendChild(area); }
   let html = "";
@@ -1397,8 +1401,7 @@ async function printTeams(catIds) {
   });
   area.classList.remove("measure");
   setPageSize("portrait");
-  document.querySelectorAll(".toast").forEach(t => t.remove());
-  setTimeout(() => { try { window.print(); } catch { toast("Aquest navegador no deixa imprimir des d'aquí."); } }, 150);
+  doPrint();
 }
 /* ============ MODALS ============ */
 function modal(html, onMount) {
@@ -1636,6 +1639,7 @@ function route() {
 window.addEventListener("hashchange", route);
 route();
 initBackend();
+if (/^https?:/.test(location.protocol)) setTimeout(loadQR, 1500);
 </script>
 </body>
 </html>
