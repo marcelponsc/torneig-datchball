@@ -1103,7 +1103,7 @@ function bracketHtml(cat) {
 }
 function vKO(emb) {
   const cat = curCat(), size = koMida(cat);
-  let h = `<div class="section-head" id="sec-ko"><h2>Eliminatòries de ${esc(catName(cat))}</h2><div class="sp">${canEdit() && size ? `<button class="btn pri" data-act="genko">Generar quadre</button>` : ""}</div></div>` + (emb ? "" : catBar(false));
+  let h = `<div class="section-head" id="sec-ko"><h2>Eliminatòries de ${esc(catName(cat))}</h2><div class="sp">${canEdit() && size ? `${matches(cat).some(p => p.fase !== "G") ? `<button class="btn danger" data-act="delko">Esborrar quadre</button>` : ""}<button class="btn pri" data-act="genko">Generar quadre</button>` : ""}</div></div>` + (emb ? "" : catBar(false));
   if (!size) return h + `<div class="card"><div class="empty"><b>Sense eliminatòries</b>${canEdit() ? `Pots activar-les per a aquest curs a <a href="#config">Configuració</a>.` : "Aquest torneig només té fase de grups."}</div></div>`;
   const b = bracketHtml(cat);
   if (!b) return h + `<div class="card"><div class="empty"><b>El quadre de ${esc(catName(cat))} encara no està generat</b>Passen ${size} equips a ${roundName(size).toLowerCase()}. ${canEdit() ? "Quan acabi la fase de grups, prem «Generar quadre»." : ""}</div></div>`;
@@ -1653,6 +1653,12 @@ document.addEventListener("click", e => {
     if (noG) return toast(`Hi ha ${noG} equip${noG > 1 ? "s" : ""} de ${catName(cat)} sense grup. Assigna'ls o fes el sorteig.`);
     if (matches(cat).length) return confirmBox("Tornar a generar el calendari", `Se'n crearà un de nou per a ${catName(cat)} i s'esborraran els seus partits i resultats actuals (també les eliminatòries). Els altres cursos no es toquen.`, "Generar", () => generarCalendari(cat));
     return generarCalendari(cat);
+  }
+  if (a === "delko") {
+    const cat = curCat(), ko = matches(cat).filter(p => p.fase !== "G"), fets = ko.filter(isDone).length;
+    return confirmBox("Esborrar quadre", `S'esborraran els ${ko.length} partits d'eliminatòries de ${catName(cat)}${fets ? `, amb ${fets} resultats ja posats` : ""}. La fase de grups no es toca.`, "Esborrar", () => {
+      ko.forEach(p => setPartit(p.id, null)); render(); toast("Quadre esborrat.");
+    });
   }
   if (a === "genko") {
     const cat = curCat(), pendents = matches(cat).filter(p => p.fase === "G" && !isDone(p)).length;
