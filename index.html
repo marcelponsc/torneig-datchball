@@ -448,7 +448,7 @@ const LOGO_C = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARYAAADoCAYAAAAqos
 const COL = {config:"dtb_config/torneig", equips:"dtb_equips", partits:"dtb_partits", admins:"dtb_admins"};
 /* ============ CONSTANTS ============ */
 const DEFAULT_NORM = `## Equips
-- Cada equip juga amb 6 jugadors/es a pista. Es recomana que els equips siguin mixtos.
+- Cada equip juga amb tots els seus jugadors/es: els equips poden tenir un nombre diferent de jugadors. Es recomana que siguin mixtos.
 - Es poden tenir suplents, que només entren entre partits.
 - Cada equip té un capità o capitana, que és qui parla amb l'àrbitre.
 
@@ -480,12 +480,12 @@ const DEFAULT_NORM = `## Equips
 ## Durada i resultat
 - Cada partit dura com a màxim el temps marcat al calendari (per defecte, 8 minuts).
 - Guanya l'equip que elimina tots els jugadors rivals.
-- Si s'acaba el temps, guanya l'equip amb més jugadors vius a pista. Si en tenen els mateixos, és empat.
+- Si s'acaba el temps, guanya l'equip que ha eliminat més jugadors rivals. Si n'han eliminat els mateixos, és empat.
 - A les eliminatòries no hi ha empats: es juga 1 minut de mort sobtada i guanya qui fa la primera eliminació.
 
 ## Puntuació de la fase de grups
 - Victòria: 3 punts · Empat: 1 punt · Derrota: 0 punts.
-- Desempats: 1) punts, 2) diferència de jugadors vius, 3) jugadors vius a favor, 4) sorteig.
+- Desempats: 1) punts, 2) diferència d'eliminacions (rivals eliminats menys jugadors propis eliminats), 3) rivals eliminats, 4) sorteig.
 
 ## Joc net
 - L'àrbitre té sempre l'última paraula.
@@ -504,7 +504,7 @@ Eliminació: quedes eliminat si una pilota rival et toca directament, sense bota
 Escut: pots aturar un llançament amb una pilota a les mans.
 AIRE: si atrapes una pilota rival a l'aire, el llançador queda eliminat i torna a entrar el primer eliminat del teu equip.
 Faltes: no es pot trepitjar el camp contrari, retenir la pilota més de 5 segons ni tocar els rivals. Qui fa falta, queda eliminat.
-Qui guanya: l'equip que elimina tots els rivals. Si s'acaba el temps, el que té més jugadors vius.
+Qui guanya: l'equip que elimina tots els rivals. Si s'acaba el temps, el que n'ha eliminat més.
 Punts: victòria 3, empat 1, derrota 0.
 Joc net: l'àrbitre té l'última paraula. Respecte sempre: juguem per La Marató!`,
   categories: [
@@ -1072,7 +1072,7 @@ function vComp() {
 function standingsTable(cat, g, big) {
   const rows = standings(cat, g), q = qualifiersPerGroup(cat);
   if (!rows.length) return `<div class="empty small">Sense equips</div>`;
-  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Equip</th><th>PJ</th><th>G</th><th>E</th><th>P</th>${big ? "" : '<th class="hm">VF</th><th class="hm">VC</th>'}<th>Dif</th><th>Pts</th></tr></thead><tbody>
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Equip</th><th>PJ</th><th>G</th><th>E</th><th>P</th>${big ? "" : '<th class="hm" title="Eliminacions a favor">EF</th><th class="hm" title="Eliminacions en contra">EC</th>'}<th>Dif</th><th>Pts</th></tr></thead><tbody>
   ${rows.map((r, i) => `<tr class="${i < q ? "q" : ""}"><td class="pos">${i + 1}</td><td class="tm"><div>${dot(r.id)}${esc(teamName(r.id))}</div></td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td>${big ? "" : `<td class="hm">${r.vf}</td><td class="hm">${r.vc}</td>`}<td>${r.dif > 0 ? "+" : ""}${r.dif}</td><td class="pts">${r.pts}</td></tr>`).join("")}
   </tbody></table></div>`;
 }
@@ -1082,7 +1082,7 @@ function vClass(emb) {
   let h = `<div class="section-head" id="sec-class"><h2>Classificació de ${esc(catName(cat))}</h2></div>` + (emb ? "" : catBar(false));
   if (!equipsCat(cat).length) return h + `<div class="card"><div class="empty"><b>Encara no hi ha equips de ${esc(catName(cat))}</b></div></div>`;
   h += `<div class="grid g2">${grups(cat).map(g => `<div class="card"><h2>Grup ${g}</h2>${standingsTable(cat, g)}</div>`).join("")}</div>`;
-  h += `<p class="small muted" style="margin-top:12px">PJ partits jugats · G/E/P guanyats, empatats, perduts · VF/VC jugadors vius a favor/en contra · Dif diferència · Victòria ${C().pG} pts, empat ${C().pE}, derrota ${C().pP}. ${qualifiersPerGroup(cat) ? "La línia de color marca les posicions que passen a les eliminatòries." : ""}</p>`;
+  h += `<p class="small muted" style="margin-top:12px">PJ partits jugats · G/E/P guanyats, empatats, perduts · EF rivals que ha eliminat l'equip · EC jugadors que li han eliminat · Dif diferència · Victòria ${C().pG} pts, empat ${C().pE}, derrota ${C().pP}. ${qualifiersPerGroup(cat) ? "La línia de color marca les posicions que passen a les eliminatòries." : ""}</p>`;
   return h;
 }
 function bmBox(p) {
@@ -1188,7 +1188,7 @@ function vConfig() {
       <div class="f"><label for="c_resum">Normes del darrere dels horaris d'equip</label><textarea id="c_resum" data-cfg="resumNormes" style="min-height:150px">${esc(c.resumNormes || DEFAULT_CONFIG.resumNormes)}</textarea><span class="hint">Una norma per línia. El que hi ha abans dels dos punts surt en negreta.</span></div>
       <div class="f"><label for="c_franges">Franges del professorat responsable</label><input id="c_franges" data-cfg="franges" value="${esc(c.franges || DEFAULT_CONFIG.franges)}"><span class="hint">Separades per comes, per exemple 11:50-12:50, 12:50-13:50. Són les columnes de la graella de la pestanya Equips.</span></div>
       <label class="chk"><input type="checkbox" data-cfg="tercerLloc" ${c.tercerLloc ? "checked" : ""}> Partit pel 3r i 4t lloc a les eliminatòries</label>
-      <div class="frow">${inp("jugadors", "Jugadors a pista", "number", 'min="1" max="15"')}${inp("pG", "Punts victòria", "number")}${inp("pE", "Punts empat", "number")}${inp("pP", "Punts derrota", "number")}</div>
+      <div class="frow">${inp("pG", "Punts victòria", "number")}${inp("pE", "Punts empat", "number")}${inp("pP", "Punts derrota", "number")}</div>
       <p class="small muted" style="margin:0">Les hores dels calendaris es recalculen soles si canvies aquests valors. Si hi ha més grups que places a les eliminatòries, passen primer els primers de grup i després els millors segons.</p>
     </div>
     <div class="card"><h2>La Marató</h2>
@@ -1538,7 +1538,7 @@ function teamModal(id) {
 }
 function resultModal(id) {
   const p = S.partits[id]; if (!p) return;
-  const max = Math.max(1, Number(C().jugadors) || 6);
+  const max = 99;
   let va = p.va ?? (isDone(p) ? 0 : null), vb = p.vb ?? (isDone(p) ? 0 : null), estat = p.estat === "fi" ? "fi" : "pendent", g = p.guanyador || null;
   if (va === null) va = 0; if (vb === null) vb = 0;
   const isKO = p.fase !== "G";
@@ -1546,7 +1546,7 @@ function resultModal(id) {
   const teamSel = (side) => `<select data-side="${side}" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:8px"><option value="">Per determinar</option>${allTeams.map(([tid, t]) => `<option value="${tid}" ${p[side] === tid ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select>`;
   const pc = {...p, cat:p.cat || cats()[0].id};
   modal(`<h2>${catPill(pc)} ${faseLabel(p)} <span style="font-size:15px;font-weight:600" class="muted">${pTime(pc)} · ${esc(pLloc(pc))}</span></h2>
-    <div class="small muted" style="margin-bottom:4px">Jugadors vius a pista al final del partit</div>
+    <div class="small muted" style="margin-bottom:4px">Jugadors del rival que ha eliminat cada equip</div>
     <div class="score-ed">
       <div class="side">${isKO ? teamSel("a") : `<div class="nm">${dot(p.a)}${esc(teamName(p.a))}</div>`}<div class="stepper"><button data-st="a" data-d="-1">−</button><output id="oA">${va}</output><button data-st="a" data-d="1">+</button></div></div>
       <div class="vs">vs</div>
